@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>O Príncipe — Quiz de Governabilidade</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cinzel:wght@400;600;700;900&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════ */
+:root{
+  --r:  #8b1a1a;   /* blood red */
+  --r2: #5a0a0a;   /* deep red */
+  --r3: #2a0505;   /* abyss red */
+  --rg: rgba(139,26,26,.4);
+  --rg2:rgba(139,26,26,.15);
+  --rg3:rgba(139,26,26,.06);
+  --blk:#020202;
+  --d1: #080808;
+  --d2: #0f0d0d;
+  --d3: #181414;
+  --d4: #221c1c;
+  --g1: #2a2424;
+  --g2: #3a3232;
+  --g3: #504444;
+  --tx: #c8bfb0;
+  --txd:#6a6058;
+  --txdd:#3a3228;
+  --wh: #f0ebe0;
+  --met:#5a5248;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  background:var(--blk);color:var(--tx);
+  font-family:'EB Garamond',Georgia,serif;
+  font-size:18px;line-height:1.7;
+  min-height:100vh;min-height:100dvh;
+  overflow-x:hidden;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+
+/* ── CURSOR ── */
+*,*::before,*::after{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M2 2L2 17L6 13L9 19L11.5 17.8L8.5 12L14 12Z' fill='%238b1a1a' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2,auto!important;
+}
+button,a,[role=button]{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M2 2L2 17L6 13L9 19L11.5 17.8L8.5 12L14 12Z' fill='%23c02020' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2,pointer!important;
+}
+
+/* ── GRAIN ── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.04'/%3E%3C/svg%3E");
+  background-size:256px 256px;
+  pointer-events:none;z-index:1;opacity:.6;
+  animation:grain .8s steps(1) infinite;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)}15%{transform:translate(-10px,-15px)}
+  30%{transform:translate(14px,8px)}45%{transform:translate(-5px,18px)}
+  60%{transform:translate(12px,-9px)}75%{transform:translate(-16px,5px)}
+  90%{transform:translate(7px,-17px)}100%{transform:translate(0,0)}
+}
+
+/* ── VIGNETTE ── */
+body::after{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(2,2,2,.94) 100%);
+  pointer-events:none;z-index:2;
+}
+
+/* ── CANVAS ── */
+#c-bg,#c-par{position:fixed;inset:0;pointer-events:none}
+#c-bg{z-index:0}#c-par{z-index:3}
+
+/* ═══════════════════════════════════════
+   SCREEN SYSTEM
+═══════════════════════════════════════ */
+.scr{
+  position:relative;z-index:10;
+  min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.scr.off{display:none!important}
+
+/* ═══════════════════════════════════════
+   INTRO
+═══════════════════════════════════════ */
+#s-intro{padding:48px 24px;text-align:center;overflow-y:auto;justify-content:flex-start}
+
+.throne-wrap{
+  width:140px;height:140px;margin:0 auto 40px;
+  position:relative;
+  animation:thronePulse 3.5s ease-in-out infinite;
+  filter:drop-shadow(0 0 28px var(--rg));
+}
+@keyframes thronePulse{
+  0%,100%{filter:drop-shadow(0 0 20px var(--rg))}
+  50%{filter:drop-shadow(0 0 50px rgba(139,26,26,.65))}
+}
+.throne-wrap svg{width:100%;height:100%}
+
+.intro-eyebrow{
+  font-family:'Cinzel',serif;font-size:10px;
+  letter-spacing:7px;color:var(--txd);
+  text-transform:uppercase;margin-bottom:18px;
+  animation:fadeUp .9s ease .2s both;
+}
+.intro-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(44px,11vw,100px);
+  color:var(--wh);line-height:.95;
+  margin-bottom:8px;letter-spacing:1px;
+  text-shadow:0 0 60px rgba(139,26,26,.25);
+  animation:fadeUp .9s ease .35s both;
+}
+.intro-title em{color:var(--r);font-style:italic}
+.intro-sub{
+  font-family:'Cinzel',serif;
+  font-size:clamp(10px,2vw,13px);
+  letter-spacing:5px;color:var(--txd);
+  text-transform:uppercase;margin-bottom:44px;
+  animation:fadeUp .9s ease .5s both;
+}
+.intro-rule{
+  width:280px;max-width:78vw;height:1px;
+  background:linear-gradient(90deg,transparent,var(--r2),transparent);
+  margin:0 auto 38px;
+  animation:fadeIn .9s ease .65s both;
+}
+.intro-tagline{
+  max-width:480px;
+  font-size:20px;font-style:italic;
+  color:var(--txd);line-height:1.9;
+  margin-bottom:18px;
+  animation:fadeUp .9s ease .75s both;
+}
+.intro-tagline strong{color:var(--tx);font-style:normal}
+.intro-mandate{
+  font-family:'Cinzel',serif;font-size:13px;
+  letter-spacing:3px;color:var(--r);
+  text-transform:uppercase;margin-bottom:48px;
+  animation:fadeUp .9s ease .85s both;
+}
+
+.lvl-row{
+  display:flex;gap:12px;justify-content:center;
+  flex-wrap:wrap;margin-bottom:52px;
+  animation:fadeUp .9s ease 1s both;
+}
+.lvl-pill{
+  font-family:'Cinzel',serif;font-size:9px;
+  letter-spacing:2px;padding:7px 14px;
+  border:1px solid;text-transform:uppercase;
+}
+.lvl-pill.l1{color:#4a7a4a;border-color:#2a4a2a}
+.lvl-pill.l2{color:var(--r);border-color:var(--r2)}
+.lvl-pill.l3{color:#9a3030;border-color:#5a1818}
+.lvl-pill.l4{color:var(--met);border-color:var(--g1)}
+.lvl-pill.lb{color:#6a5a40;border-color:#4a3a28}
+
+.btn-enter{
+  font-family:'Cinzel',serif;font-size:12px;
+  letter-spacing:6px;text-transform:uppercase;
+  color:var(--blk);
+  background:linear-gradient(135deg,#5a0a0a,var(--r),#c02020,var(--r),#5a0a0a);
+  background-size:300% 100%;
+  border:none;padding:19px 64px;
+  position:relative;overflow:hidden;
+  transition:background-position .5s,box-shadow .3s,transform .2s;
+  animation:fadeUp .9s ease 1.15s both;
+  box-shadow:0 0 40px rgba(139,26,26,.2),inset 0 1px 0 rgba(255,255,255,.15);
+  display:block;width:100%;max-width:340px;margin:0 auto;
+}
+.btn-enter:hover{
+  background-position:100% 0;
+  box-shadow:0 0 70px rgba(139,26,26,.5);
+  transform:translateY(-2px);
+}
+.btn-enter::after{
+  content:'';position:absolute;top:0;left:-100%;
+  width:55%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);
+  transform:skewX(-18deg);transition:left .5s;
+}
+.btn-enter:hover::after{left:150%}
+
+/* ═══════════════════════════════════════
+   QUIZ SCREEN
+═══════════════════════════════════════ */
+#s-quiz{padding:14px 20px 60px;justify-content:flex-start}
+
+/* HUD */
+.hud{
+  width:100%;max-width:1000px;margin:0 auto 18px;
+  display:flex;align-items:center;gap:14px;
+  padding-bottom:12px;border-bottom:1px solid var(--g1);
+  flex-wrap:wrap;
+}
+.hud-title{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:15px;color:var(--r);flex-shrink:0;
+}
+.hud-prog{
+  flex:1;min-width:80px;height:2px;background:var(--g1);
+}
+.hud-prog-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--r2),var(--r));
+  transition:width .5s cubic-bezier(.4,0,.2,1);width:0%;
+  position:relative;
+}
+.hud-prog-fill::after{
+  content:'';position:absolute;right:-5px;top:50%;
+  transform:translateY(-50%);width:9px;height:9px;
+  background:var(--r);border-radius:50%;
+  box-shadow:0 0 10px var(--rg);
+}
+.hud-lvl{
+  font-family:'Cinzel',serif;font-size:9px;
+  letter-spacing:3px;padding:4px 11px;
+  border:1px solid;text-transform:uppercase;flex-shrink:0;
+}
+.hud-lvl.l1{color:#4a7a4a;border-color:#2a4a2a}
+.hud-lvl.l2{color:var(--r);border-color:var(--r2)}
+.hud-lvl.l3{color:#c03030;border-color:#7a1818}
+.hud-lvl.l4{color:var(--met);border-color:var(--g1)}
+.hud-lvl.lb{color:#8a7050;border-color:#5a4a30}
+.hud-pos{font-family:'Cinzel',serif;font-size:11px;color:var(--txd);flex-shrink:0}
+.hud-pos span{color:var(--r)}
+.hud-sc{font-family:'Cinzel',serif;font-size:11px;color:var(--txd);flex-shrink:0}
+.hud-sc span{color:var(--r)}
+
+/* Layout */
+.q-layout{
+  width:100%;max-width:1000px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 280px;
+  gap:22px;align-items:start;
+}
+@media(max-width:800px){
+  .q-layout{grid-template-columns:1fr}
+  .side-col{display:none}
+}
+
+/* Q column */
+.q-col{display:flex;flex-direction:column;gap:16px}
+
+/* Visual bar */
+.vis-bar{
+  height:100px;display:flex;align-items:center;
+  gap:20px;padding:0 2px;
+}
+.vis-icon{
+  width:80px;height:80px;flex-shrink:0;
+  filter:drop-shadow(0 0 16px var(--rg));
+  animation:iconBob 3.8s ease-in-out infinite;
+}
+@keyframes iconBob{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-8px) rotate(2deg)}
+}
+.vis-meta{display:flex;flex-direction:column;gap:3px}
+.vis-concept{
+  font-family:'Cinzel',serif;font-size:9px;
+  letter-spacing:4px;color:var(--txd);text-transform:uppercase;
+}
+.vis-title{
+  font-family:'Cinzel',serif;font-size:14px;
+  color:var(--r);line-height:1.3;
+}
+.vis-desc{
+  font-size:12px;font-style:italic;
+  color:var(--txdd);line-height:1.5;max-width:240px;
+}
+
+/* Question card */
+.q-card{
+  background:var(--d2);border:1px solid var(--g1);
+  padding:28px 32px;
+  position:relative;overflow:hidden;
+  animation:cardIn .5s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes cardIn{
+  from{opacity:0;transform:translateX(28px)}
+  to{opacity:1;transform:translateX(0)}
+}
+.q-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--r2),var(--r),var(--r2),transparent);
+}
+.q-card::after{
+  content:'';position:absolute;top:-50px;right:-50px;
+  width:160px;height:160px;
+  background:radial-gradient(circle,var(--rg3),transparent 70%);
+  pointer-events:none;
+}
+.q-tag{
+  font-family:'Cinzel',serif;font-size:9px;
+  letter-spacing:4px;color:var(--txd);
+  text-transform:uppercase;margin-bottom:12px;
+}
+.q-text{font-size:20px;color:var(--wh);line-height:1.5;font-weight:400}
+.q-scenario{
+  background:linear-gradient(135deg,var(--d3),var(--d4));
+  border-left:2px solid var(--r2);
+  padding:14px 18px;margin-top:18px;
+  font-style:italic;color:var(--txd);
+  font-size:16px;line-height:1.8;position:relative;
+}
+.q-scenario::before{
+  content:'"';position:absolute;top:-6px;left:10px;
+  font-size:44px;color:var(--r2);line-height:1;
+  font-family:'Playfair Display',serif;opacity:.35;
+}
+
+/* Options */
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{
+  background:var(--d2);border:1px solid var(--g1);
+  color:var(--tx);padding:13px 16px;text-align:left;
+  font-family:'EB Garamond',serif;font-size:17px;line-height:1.4;
+  display:flex;align-items:flex-start;gap:13px;
+  position:relative;overflow:hidden;
+  transition:border-color .2s,background .2s,transform .15s;
+  min-height:48px;
+}
+.opt::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--rg2),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.opt:hover:not(:disabled){
+  border-color:var(--r2);background:var(--d3);
+  color:var(--wh);transform:translateX(4px);
+}
+.opt:hover:not(:disabled)::before{opacity:1}
+.opt-lt{
+  font-family:'Cinzel',serif;font-size:10px;
+  color:var(--txd);min-width:16px;
+  letter-spacing:1px;margin-top:2px;flex-shrink:0;
+}
+.opt:hover:not(:disabled) .opt-lt{color:var(--r)}
+.opt.correct{border-color:#2a7a2a;background:rgba(42,122,42,.07);color:var(--wh);transform:none!important}
+.opt.correct .opt-lt{color:#4aaa4a}
+.opt.correct::before{opacity:0!important}
+.opt.wrong{border-color:var(--r2);background:rgba(90,10,10,.1);color:var(--txd);transform:none!important}
+.opt.wrong .opt-lt{color:var(--r)}
+.opt.wrong::before{opacity:0!important}
+.opt:disabled{cursor:default}
+
+/* Explanation */
+.expl{
+  display:none;
+  background:var(--d3);border:1px solid var(--g1);
+  border-left:2px solid var(--r);padding:20px 24px;
+  animation:fadeUp .4s ease both;
+}
+.expl.on{display:block}
+.expl-concept{
+  font-family:'Cinzel',serif;font-size:9px;
+  letter-spacing:3px;color:var(--r);
+  text-transform:uppercase;margin-bottom:8px;
+}
+.expl-body{font-size:16px;line-height:1.75;color:var(--txd)}
+.expl-body strong{color:var(--tx)}
+
+/* Nav */
+.q-nav{
+  display:flex;align-items:center;
+  justify-content:space-between;flex-wrap:wrap;gap:10px;
+  min-height:44px;
+}
+.q-verdict{
+  font-family:'Cinzel',serif;font-size:11px;
+  letter-spacing:2px;text-transform:uppercase;
+}
+.q-verdict.ok{color:#4aaa4a}
+.q-verdict.fail{color:var(--r)}
+
+.btn-next{
+  display:none;
+  font-family:'Cinzel',serif;font-size:9px;
+  letter-spacing:5px;text-transform:uppercase;
+  color:var(--r);background:transparent;
+  border:1px solid var(--r2);padding:11px 26px;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.btn-next.on{display:block}
+.btn-next::after{
+  content:'';position:absolute;inset:0;
+  background:var(--rg2);transform:scaleX(0);
+  transform-origin:left;transition:transform .3s;
+}
+.btn-next:hover{color:#e03030;border-color:var(--r)}
+.btn-next:hover::after{transform:scaleX(1)}
+.btn-next span{position:relative;z-index:1}
+
+/* Side column */
+.side-col{display:flex;flex-direction:column;gap:16px;position:sticky;top:14px}
+#c-board{
+  width:260px;height:220px;display:block;
+  border:1px solid var(--g1);background:var(--d2);
+}
+.side-stats{background:var(--d2);border:1px solid var(--g1);padding:16px}
+.side-stats-title{
+  font-family:'Cinzel',serif;font-size:8px;
+  letter-spacing:4px;color:var(--txd);
+  text-transform:uppercase;margin-bottom:12px;text-align:center;
+}
+.srow{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:6px 0;
+  border-bottom:1px solid var(--g1);font-size:14px;
+}
+.srow:last-child{border-bottom:none}
+.srow-lbl{color:var(--txd)}
+.srow-val{font-family:'Cinzel',serif;font-size:12px}
+.srow-val.l1{color:#4a7a4a}
+.srow-val.l2{color:var(--r)}
+.srow-val.l3{color:#c03030}
+.srow-val.l4{color:var(--met)}
+.srow-val.lb{color:#8a7050}
+
+/* ═══════════════════════════════════════
+   TRANSITION OVERLAY
+═══════════════════════════════════════ */
+#s-trans{
+  position:fixed;inset:0;z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(2,2,2,0);pointer-events:none;
+  transition:background .7s;
+}
+#s-trans.on{pointer-events:all;background:rgba(2,2,2,.97)}
+.trans-inner{
+  text-align:center;padding:40px 24px;
+  opacity:0;transform:scale(.88);
+  transition:opacity .55s .25s,transform .55s .25s;
+  max-width:520px;width:100%;
+}
+#s-trans.on .trans-inner{opacity:1;transform:scale(1)}
+.trans-glyph{font-size:58px;display:block;margin-bottom:20px}
+.trans-title{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(24px,6vw,54px);
+  color:var(--wh);margin-bottom:8px;
+  text-shadow:0 0 50px var(--rg);
+}
+.trans-sub{
+  font-family:'Cinzel',serif;font-size:9px;
+  letter-spacing:6px;color:var(--txd);
+  text-transform:uppercase;margin-bottom:30px;
+}
+.trans-quote{
+  font-style:italic;font-size:18px;
+  color:var(--txd);margin:0 auto 36px;
+  line-height:1.85;max-width:440px;
+}
+.trans-btn{
+  font-family:'Cinzel',serif;font-size:10px;
+  letter-spacing:5px;text-transform:uppercase;
+  color:var(--blk);background:var(--r);
+  border:none;padding:15px 40px;
+  transition:all .3s;display:block;
+  width:100%;max-width:280px;margin:0 auto;
+}
+.trans-btn:hover{background:#c02020;box-shadow:0 0 40px var(--rg)}
+
+/* ═══════════════════════════════════════
+   RESULT SCREEN
+═══════════════════════════════════════ */
+#s-result{
+  padding:52px 24px 70px;text-align:center;
+  justify-content:flex-start;overflow-y:auto;
+}
+.res-throne{
+  width:130px;height:130px;margin:0 auto 32px;
+  filter:drop-shadow(0 0 28px var(--rg));
+  animation:resFloat 4s ease-in-out infinite;
+}
+@keyframes resFloat{
+  0%,100%{transform:translateY(0) rotateY(0deg)}
+  50%{transform:translateY(-12px) rotateY(14deg)}
+}
+.res-pre{
+  font-family:'Cinzel',serif;font-size:9px;
+  letter-spacing:6px;color:var(--txd);
+  text-transform:uppercase;margin-bottom:12px;
+  animation:fadeUp .7s ease both;
+}
+.res-rank{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(28px,7vw,72px);
+  color:var(--wh);margin-bottom:6px;
+  text-shadow:0 0 50px var(--rg);
+  animation:fadeUp .7s ease .08s both;
+}
+.res-rank-sub{
+  font-family:'Cinzel',serif;
+  font-size:clamp(10px,2vw,13px);
+  letter-spacing:5px;text-transform:uppercase;
+  color:var(--r);margin-bottom:40px;
+  animation:fadeUp .7s ease .15s both;
+}
+.res-score-ring{
+  width:108px;height:108px;margin:0 auto 10px;
+  position:relative;animation:fadeUp .7s ease .22s both;
+}
+.res-score-ring svg{width:100%;height:100%}
+.res-score-num{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;
+}
+.res-score-big{font-size:34px;color:var(--r);line-height:1}
+.res-score-den{font-size:13px;color:var(--txd)}
+.res-score-lbl{
+  font-family:'Cinzel',serif;font-size:8px;
+  letter-spacing:4px;color:var(--txdd);
+  text-transform:uppercase;margin-bottom:32px;
+  animation:fadeUp .7s ease .28s both;
+}
+.res-symbol{
+  font-size:44px;margin-bottom:6px;
+  animation:fadeUp .7s ease .32s both;
+}
+.res-piece-lbl{
+  font-family:'Cinzel',serif;font-size:10px;
+  letter-spacing:4px;color:var(--r);
+  text-transform:uppercase;margin-bottom:6px;
+  animation:fadeUp .7s ease .35s both;
+}
+.res-block{
+  max-width:560px;margin:0 auto 12px;
+  background:var(--d2);border:1px solid var(--g1);
+  border-left:2px solid var(--r2);
+  padding:18px 22px;text-align:left;
+  animation:fadeUp .7s ease both;
+}
+.res-block-title{
+  font-family:'Cinzel',serif;font-size:8px;
+  letter-spacing:3px;color:var(--txd);
+  text-transform:uppercase;margin-bottom:8px;
+}
+.res-block-body{font-size:16px;line-height:1.75;color:var(--txd)}
+.res-block-body strong{color:var(--tx)}
+.res-phrase{
+  max-width:520px;margin:0 auto 36px;
+  font-size:19px;font-style:italic;
+  color:var(--tx);line-height:1.85;
+  animation:fadeUp .7s ease .46s both;
+}
+.res-phrase em{color:var(--r);font-style:normal}
+.res-bk{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:10px;max-width:600px;margin:0 auto 40px;
+  animation:fadeUp .7s ease .5s both;
+}
+.bk-tile{
+  background:var(--d2);border:1px solid var(--g1);
+  padding:14px;position:relative;text-align:left;
+}
+.bk-tile::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.bk-tile.l1::before{background:linear-gradient(90deg,#1a3a1a,#4a7a4a)}
+.bk-tile.l2::before{background:linear-gradient(90deg,var(--r2),var(--r))}
+.bk-tile.l3::before{background:linear-gradient(90deg,#5a0a0a,#c03030)}
+.bk-tile.l4::before{background:linear-gradient(90deg,var(--g1),var(--met))}
+.bk-tile.lb::before{background:linear-gradient(90deg,#3a2810,#8a7050)}
+.bk-lbl{
+  font-family:'Cinzel',serif;font-size:7px;
+  letter-spacing:2px;color:var(--txd);
+  text-transform:uppercase;margin-bottom:6px;
+}
+.bk-score{font-family:'Playfair Display',serif;font-size:28px}
+.bk-tile.l1 .bk-score{color:#4a7a4a}
+.bk-tile.l2 .bk-score{color:var(--r)}
+.bk-tile.l3 .bk-score{color:#c03030}
+.bk-tile.l4 .bk-score{color:var(--met)}
+.bk-tile.lb .bk-score{color:#8a7050}
+.bk-max{font-size:12px;color:var(--txd)}
+
+.btn-restart{
+  font-family:'Cinzel',serif;font-size:10px;
+  letter-spacing:6px;text-transform:uppercase;
+  color:var(--blk);
+  background:linear-gradient(135deg,#5a0a0a,var(--r),#c02020);
+  border:none;padding:16px 52px;
+  transition:all .3s;
+  box-shadow:0 0 40px rgba(139,26,26,.15);
+  animation:fadeUp .7s ease .56s both;
+  display:block;width:100%;max-width:340px;margin:0 auto;
+}
+.btn-restart:hover{
+  box-shadow:0 0 70px rgba(139,26,26,.5);
+  transform:translateY(-2px);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── FLASH ── */
+@keyframes flashOk{0%,100%{box-shadow:none}40%{box-shadow:0 0 50px rgba(42,122,42,.35)}}
+@keyframes flashFail{0%,100%{box-shadow:none;transform:translateX(0)}25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+.flash-ok{animation:flashOk .55s ease both}
+.flash-fail{animation:flashFail .4s ease both}
+
+/* ═══════════════════════════════════════
+   MOBILE — ≤ 600px
+═══════════════════════════════════════ */
+@media(max-width:600px){
+  body{font-size:16px}
+  #s-intro{padding:32px 16px 44px}
+  .throne-wrap{width:96px;height:96px;margin-bottom:28px}
+  .intro-eyebrow{font-size:9px;letter-spacing:3px}
+  .intro-title{font-size:clamp(40px,13vw,66px)}
+  .intro-sub{font-size:10px;letter-spacing:3px;margin-bottom:28px}
+  .intro-rule{margin-bottom:24px}
+  .intro-tagline{font-size:16px;margin-bottom:14px}
+  .intro-mandate{font-size:11px;letter-spacing:2px;margin-bottom:32px}
+  .lvl-row{gap:6px;margin-bottom:32px}
+  .lvl-pill{font-size:8px;letter-spacing:1px;padding:6px 10px}
+  .btn-enter{padding:16px 16px;font-size:10px;letter-spacing:4px}
+
+  #s-quiz{padding:12px 14px 56px}
+  .hud{
+    display:grid;grid-template-columns:auto 1fr auto;
+    grid-template-rows:auto auto;gap:6px;
+    margin-bottom:10px;padding-bottom:8px;
+  }
+  .hud-title{grid-column:1;grid-row:1;font-size:13px}
+  .hud-prog{grid-column:2;grid-row:1}
+  .hud-sc{grid-column:3;grid-row:1;font-size:10px;letter-spacing:1px;white-space:nowrap}
+  .hud-lvl{grid-column:1;grid-row:2;font-size:8px;letter-spacing:1px;padding:3px 7px}
+  .hud-pos{grid-column:2/span 2;grid-row:2;text-align:right;font-size:9px;letter-spacing:1px}
+
+  .q-layout{gap:12px}
+
+  .vis-bar{height:auto;gap:10px;padding:6px 0 2px}
+  .vis-icon{width:50px;height:50px}
+  .vis-concept{font-size:8px;letter-spacing:2px}
+  .vis-title{font-size:12px}
+  .vis-desc{display:none}
+
+  .q-card{padding:16px 14px}
+  .q-tag{font-size:8px;letter-spacing:2px;margin-bottom:8px}
+  .q-text{font-size:17px}
+  .q-scenario{font-size:14px;padding:11px 13px;margin-top:12px}
+  .q-scenario::before{font-size:30px;top:-5px}
+
+  .opts{gap:7px}
+  .opt{font-size:15px;padding:12px 12px;gap:9px;min-height:48px}
+  .opt-lt{font-size:9px}
+
+  .expl{padding:13px 14px}
+  .expl-concept{font-size:8px;letter-spacing:2px}
+  .expl-body{font-size:14px}
+
+  .q-nav{flex-direction:column;align-items:stretch;gap:7px;min-height:0}
+  .q-verdict{font-size:10px;text-align:center;min-height:18px}
+  .btn-next{padding:13px 14px;font-size:9px;letter-spacing:3px;width:100%;text-align:center}
+
+  .trans-inner{padding:28px 18px 34px}
+  .trans-glyph{font-size:40px;margin-bottom:14px}
+  .trans-title{font-size:clamp(22px,8vw,42px)}
+  .trans-sub{font-size:8px;letter-spacing:3px;margin-bottom:18px}
+  .trans-quote{font-size:15px;margin-bottom:24px}
+  .trans-btn{padding:14px 14px;font-size:9px;letter-spacing:3px;max-width:100%}
+
+  #s-result{padding:36px 16px 60px}
+  .res-throne{width:96px;height:96px;margin-bottom:22px}
+  .res-pre{font-size:8px;letter-spacing:3px}
+  .res-rank{font-size:clamp(26px,9vw,50px)}
+  .res-rank-sub{font-size:9px;letter-spacing:3px;margin-bottom:26px}
+  .res-score-ring{width:86px;height:86px}
+  .res-score-big{font-size:28px}
+  .res-score-lbl{font-size:7px;letter-spacing:2px;margin-bottom:20px}
+  .res-symbol{font-size:36px}
+  .res-block{padding:13px 14px;max-width:100%}
+  .res-block-body{font-size:14px}
+  .res-phrase{font-size:16px;margin-bottom:22px}
+  .res-bk{grid-template-columns:repeat(2,1fr);gap:7px;max-width:100%}
+  .bk-score{font-size:24px}
+  .btn-restart{padding:14px 14px;font-size:9px;letter-spacing:4px;max-width:100%}
+}
+@media(max-width:390px){
+  body{font-size:15px}
+  .intro-title{font-size:clamp(34px,12vw,54px)}
+  .q-card{padding:12px 12px}
+  .q-text{font-size:16px}
+  .opt{font-size:14px;padding:11px 10px}
+  .q-scenario{font-size:13px}
+  .expl-body{font-size:13px}
+  .res-block-body{font-size:13px}
+  .hud-lvl{letter-spacing:0px;font-size:7px}
+}
+
+/* ── TOUCH ── */
+@media(hover:none) and (pointer:coarse){
+  .opt:active:not(:disabled){border-color:var(--r2);background:var(--d3);color:var(--wh);transform:none}
+  .opt:active:not(:disabled)::before{opacity:1}
+  .opt:active:not(:disabled) .opt-lt{color:var(--r)}
+  .opt:hover:not(:disabled){transform:none}
+  .btn-enter:active{transform:scale(.98);box-shadow:0 0 50px rgba(139,26,26,.45)}
+  .btn-next:active{color:#e03030;border-color:var(--r)}
+  .trans-btn:active{background:#c02020}
+  .btn-restart:active{box-shadow:0 0 60px rgba(139,26,26,.5);transform:scale(.98)}
+}
+
+/* ── REDUCED MOTION ── */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
+</head>
+<body>
+
+<canvas id="c-bg"></canvas>
+<canvas id="c-par"></canvas>
+
+<!-- TRANSITION OVERLAY -->
+<div id="s-trans">
+  <div class="trans-inner">
+    <span class="trans-glyph" id="t-glyph"></span>
+    <div class="trans-title" id="t-title"></div>
+    <div class="trans-sub" id="t-sub"></div>
+    <p class="trans-quote" id="t-quote"></p>
+    <button class="trans-btn" onclick="closeTrans()">AVANÇAR →</button>
+  </div>
+</div>
+
+<!-- INTRO -->
+<div id="s-intro" class="scr">
+  <div class="throne-wrap">
+    <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Throne SVG -->
+      <circle cx="70" cy="70" r="65" stroke="#2a0505" stroke-width="1"/>
+      <circle cx="70" cy="70" r="55" stroke="#5a0a0a" stroke-width=".5" stroke-dasharray="4 4"/>
+      <!-- Throne back -->
+      <rect x="35" y="28" width="70" height="72" rx="3" fill="#0f0d0d" stroke="#5a0a0a" stroke-width="1.5"/>
+      <!-- Throne top ornament -->
+      <path d="M35 28 Q70 18 105 28" stroke="#8b1a1a" stroke-width="2" fill="none"/>
+      <circle cx="70" cy="24" r="5" fill="#8b1a1a"/>
+      <circle cx="35" cy="28" r="3.5" fill="#5a0a0a"/>
+      <circle cx="105" cy="28" r="3.5" fill="#5a0a0a"/>
+      <!-- Throne panels -->
+      <rect x="42" y="35" width="56" height="48" rx="2" fill="#0a0808" stroke="#2a0505" stroke-width="1"/>
+      <rect x="48" y="41" width="44" height="36" rx="1" fill="#080606" stroke="#3a1010" stroke-width=".5"/>
+      <!-- Armrests -->
+      <rect x="28" y="75" width="12" height="8" rx="2" fill="#0f0d0d" stroke="#5a0a0a" stroke-width="1"/>
+      <rect x="100" y="75" width="12" height="8" rx="2" fill="#0f0d0d" stroke="#5a0a0a" stroke-width="1"/>
+      <!-- Seat -->
+      <rect x="30" y="83" width="80" height="14" rx="2" fill="#14100f" stroke="#5a0a0a" stroke-width="1.5"/>
+      <!-- Legs -->
+      <rect x="35" y="97" width="10" height="22" rx="1" fill="#0f0d0d" stroke="#3a1010" stroke-width="1"/>
+      <rect x="95" y="97" width="10" height="22" rx="1" fill="#0f0d0d" stroke="#3a1010" stroke-width="1"/>
+      <rect x="52" y="97" width="8" height="18" rx="1" fill="#0f0d0d" stroke="#2a0505" stroke-width=".5"/>
+      <rect x="80" y="97" width="8" height="18" rx="1" fill="#0f0d0d" stroke="#2a0505" stroke-width=".5"/>
+      <!-- Crown above throne -->
+      <path d="M50 30 L55 22 L62 28 L70 16 L78 28 L85 22 L90 30" stroke="#8b1a1a" stroke-width="2" fill="none" stroke-linejoin="round"/>
+      <circle cx="70" cy="14" r="3" fill="#8b1a1a"/>
+      <!-- Red glow effect -->
+      <circle cx="70" cy="58" r="30" fill="rgba(139,26,26,.04)"/>
+      <!-- Corner marks -->
+      <path d="M8 8 L18 8 L8 18" stroke="#2a0505" stroke-width="1" fill="none"/>
+      <path d="M132 8 L122 8 L132 18" stroke="#2a0505" stroke-width="1" fill="none"/>
+      <path d="M8 132 L18 132 L8 122" stroke="#2a0505" stroke-width="1" fill="none"/>
+      <path d="M132 132 L122 132 L132 122" stroke="#2a0505" stroke-width="1" fill="none"/>
+    </svg>
+  </div>
+  <p class="intro-eyebrow">Nicolau Maquiavel · Tratado de Governabilidade</p>
+  <h1 class="intro-title"><em>O</em> Príncipe</h1>
+  <p class="intro-sub">Quiz de Poder · 40 Posições · 4 Provações</p>
+  <div class="intro-rule"></div>
+  <p class="intro-tagline">
+    <strong>Nem todos estão prontos para governar.</strong><br>
+    Cada pergunta é uma decisão de estado.<br>
+    Cada resposta revela o governante que você é.
+  </p>
+  <p class="intro-mandate">Você está?</p>
+  <div class="lvl-row">
+    <div class="lvl-pill l1">I · Fundamentos · 10</div>
+    <div class="lvl-pill l2">II · Aparência · 10</div>
+    <div class="lvl-pill l3">III · Domínio · 10</div>
+    <div class="lvl-pill l4">IV · Mentalidade · 10</div>
+    <div class="lvl-pill lb">✦ Bônus · 5</div>
+  </div>
+  <button class="btn-enter" onclick="startQuiz()">ENTRAR NO TABULEIRO</button>
+</div>
+
+<!-- QUIZ -->
+<div id="s-quiz" class="scr off">
+  <div class="hud">
+    <div class="hud-title">O Príncipe</div>
+    <div class="hud-prog"><div class="hud-prog-fill" id="hud-fill"></div></div>
+    <div class="hud-lvl l1" id="hud-lvl">Fundamentos</div>
+    <div class="hud-pos">POSIÇÃO <span id="hud-qn">01</span>/40</div>
+    <div class="hud-sc">ACERTOS: <span id="hud-sc">0</span></div>
+  </div>
+  <div class="q-layout">
+    <div class="q-col">
+      <div class="vis-bar">
+        <div class="vis-icon" id="vis-icon"></div>
+        <div class="vis-meta">
+          <span class="vis-concept" id="vis-concept">Virtù</span>
+          <span class="vis-title" id="vis-title">Fundamentos do Poder</span>
+          <span class="vis-desc" id="vis-desc">O trono aguarda</span>
+        </div>
+      </div>
+      <div class="q-card" id="q-card">
+        <div class="q-tag" id="q-tag">PERGUNTA 01 · NÍVEL I</div>
+        <div class="q-text" id="q-text"></div>
+        <div class="q-scenario" id="q-scen" style="display:none"></div>
+      </div>
+      <div class="opts" id="opts"></div>
+      <div class="expl" id="expl">
+        <div class="expl-concept" id="expl-concept"></div>
+        <div class="expl-body" id="expl-body"></div>
+      </div>
+      <div class="q-nav">
+        <div class="q-verdict" id="q-verd"></div>
+        <button class="btn-next" id="btn-next" onclick="nextQ()"><span>PRÓXIMA →</span></button>
+      </div>
+    </div>
+    <div class="side-col">
+      <canvas id="c-board" width="260" height="220"></canvas>
+      <div class="side-stats">
+        <div class="side-stats-title">Desempenho por Provação</div>
+        <div class="srow"><span class="srow-lbl">I · Fundamentos</span><span class="srow-val l1" id="st-1">0/10</span></div>
+        <div class="srow"><span class="srow-lbl">II · Aparência</span><span class="srow-val l2" id="st-2">0/10</span></div>
+        <div class="srow"><span class="srow-lbl">III · Domínio</span><span class="srow-val l3" id="st-3">0/10</span></div>
+        <div class="srow"><span class="srow-lbl">IV · Mentalidade</span><span class="srow-val l4" id="st-4">0/10</span></div>
+        <div class="srow"><span class="srow-lbl">✦ Bônus</span><span class="srow-val lb" id="st-b">0/5</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="s-result" class="scr off">
+  <div class="res-throne" id="res-throne"></div>
+  <p class="res-pre">Avaliação Final · Perfil de Governabilidade</p>
+  <div class="res-rank" id="res-rank">O Fundador de Reinos</div>
+  <div class="res-rank-sub" id="res-rank-sub">SOBERANIA ABSOLUTA</div>
+  <div class="res-score-ring">
+    <svg viewBox="0 0 108 108">
+      <circle cx="54" cy="54" r="44" fill="none" stroke="#181414" stroke-width="7"/>
+      <circle cx="54" cy="54" r="44" fill="none" stroke="url(#rsg)" stroke-width="7"
+        stroke-dasharray="276" stroke-dashoffset="276"
+        stroke-linecap="round" id="ring-c" transform="rotate(-90 54 54)"/>
+      <defs>
+        <linearGradient id="rsg" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#5a0a0a"/>
+          <stop offset="100%" stop-color="#8b1a1a"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="res-score-num">
+      <div class="res-score-big" id="res-big">0</div>
+      <div class="res-score-den">/40</div>
+    </div>
+  </div>
+  <div class="res-score-lbl">ACERTOS TOTAIS</div>
+  <div class="res-symbol" id="res-symbol">♚</div>
+  <div class="res-piece-lbl" id="res-piece-lbl">O FUNDADOR</div>
+  <div class="res-block" style="animation-delay:.32s">
+    <div class="res-block-title">Leitura Estratégica</div>
+    <div class="res-block-body" id="res-strat"></div>
+  </div>
+  <div class="res-block" style="animation-delay:.39s">
+    <div class="res-block-title">Leitura Psicológica</div>
+    <div class="res-block-body" id="res-psych"></div>
+  </div>
+  <p class="res-phrase" id="res-phrase"></p>
+  <div class="res-bk" id="res-bk"></div>
+  <button class="btn-restart" onclick="restartQuiz()">↺ REINICIAR A PROVAÇÃO</button>
+</div>
+
+<script>
+/* ═══════════════════════════════════
+   MOBILE DETECTION
+═══════════════════════════════════ */
+const IS_MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||innerWidth<=600;
+
+/* ═══════════════════════════════════
+   BACKGROUND CANVAS — Renaissance grid
+═══════════════════════════════════ */
+(function(){
+  const c=document.getElementById('c-bg');
+  const ctx=c.getContext('2d');
+  let t=0,last=0;
+  const FPS=IS_MOB?30:60,MS=1000/FPS;
+  function resize(){c.width=innerWidth;c.height=innerHeight}
+  resize();addEventListener('resize',resize);
+  function draw(ts){
+    requestAnimationFrame(draw);
+    if(ts-last<MS)return;last=ts;
+    ctx.clearRect(0,0,c.width,c.height);
+    const W=c.width,H=c.height;
+    const g=ctx.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,Math.max(W,H)*.7);
+    g.addColorStop(0,'rgba(12,5,5,0)');
+    g.addColorStop(.6,'rgba(8,6,6,.55)');
+    g.addColorStop(1,'rgba(2,2,2,.97)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    // Perspective grid — Renaissance stone floor
+    ctx.strokeStyle='rgba(42,36,36,.22)';ctx.lineWidth=.5;
+    const gs=IS_MOB?72:56;
+    const ox=(t*.18)%gs,oy=(t*.12)%gs;
+    for(let x=-gs+ox;x<W+gs;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=-gs+oy;y<H+gs;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    // Red ember glow at bottom
+    const hr=ctx.createLinearGradient(0,H*.7,0,H);
+    hr.addColorStop(0,'rgba(90,10,10,0)');
+    hr.addColorStop(1,'rgba(90,10,10,.05)');
+    ctx.fillStyle=hr;ctx.fillRect(0,H*.7,W,H*.3);
+    t+=IS_MOB?.18:.28;
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ═══════════════════════════════════
+   PARTICLE SYSTEM — smoke/ember
+═══════════════════════════════════ */
+(function(){
+  const c=document.getElementById('c-par');
+  if(IS_MOB){c.style.display='none';return}
+  const ctx=c.getContext('2d');
+  function resize(){c.width=innerWidth;c.height=innerHeight}
+  resize();addEventListener('resize',resize);
+  const N=50;
+  function mkp(){return{
+    x:Math.random()*innerWidth,y:innerHeight+10,
+    r:Math.random()*1.2+.2,
+    vx:(Math.random()-.5)*.18,vy:-Math.random()*.28-.06,
+    a:Math.random()*.4+.06,life:1,
+    d:Math.random()*.002+.0008,
+    red:Math.random()>.6
+  }}
+  const ps=Array.from({length:N},mkp);
+  ps.forEach(p=>{p.y=Math.random()*innerHeight});
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.life-=p.d;
+      if(p.life<=0||p.y<-10)Object.assign(p,mkp());
+      ctx.save();ctx.globalAlpha=p.life*p.a;
+      ctx.fillStyle=p.red?'#8b1a1a':'#c8bfb0';
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ═══════════════════════════════════
+   SIDE CANVAS — throne/power board
+═══════════════════════════════════ */
+let bProg=0,bProgT=0;
+let _bLast=0;
+function drawBoard(ts){
+  const c=document.getElementById('c-board');if(!c)return;
+  const lim=IS_MOB?50:16;
+  if(ts&&ts-_bLast<lim){requestAnimationFrame(drawBoard);return}
+  _bLast=ts||0;
+  const ctx=c.getContext('2d');
+  const W=260,H=220;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0a0808';ctx.fillRect(0,0,W,H);
+  // Stone tile floor perspective
+  const rows=6,cols=8;
+  const bL=20,bR=240,bTLx=72,bTRx=188,bTy=60,bBy=H-16;
+  function cell(col,row){
+    const t=row/rows,b=(row+1)/rows;
+    const lT=bL+(bTLx-bL)*(1-t),rT=bR-(bR-bTRx)*(1-t);
+    const lB=bL+(bTLx-bL)*(1-b),rB=bR-(bR-bTRx)*(1-b);
+    const yT=bBy-(bBy-bTy)*t,yB=bBy-(bBy-bTy)*b;
+    const cT=(rT-lT)/cols,cB=(rB-lB)/cols;
+    return{
+      tl:{x:lT+col*cT,y:yT},tr:{x:lT+(col+1)*cT,y:yT},
+      bl:{x:lB+col*cB,y:yB},br:{x:lB+(col+1)*cB,y:yB}
+    };
+  }
+  for(let row=rows-1;row>=0;row--){
+    for(let col=0;col<cols;col++){
+      const cl=cell(col,row);
+      const lt=(col+row)%2===0;
+      ctx.beginPath();
+      ctx.moveTo(cl.tl.x,cl.tl.y);ctx.lineTo(cl.tr.x,cl.tr.y);
+      ctx.lineTo(cl.br.x,cl.br.y);ctx.lineTo(cl.bl.x,cl.bl.y);
+      ctx.closePath();
+      ctx.fillStyle=lt?'rgba(139,26,26,.09)':'rgba(2,2,2,.75)';
+      ctx.fill();
+      ctx.strokeStyle='rgba(90,10,10,.09)';ctx.lineWidth=.5;ctx.stroke();
+    }
+  }
+  // Board border
+  const brd=[cell(0,rows-1).bl,cell(cols-1,rows-1).br,cell(cols-1,0).tr,cell(0,0).tl];
+  ctx.beginPath();ctx.moveTo(brd[0].x,brd[0].y);
+  brd.forEach(p=>ctx.lineTo(p.x,p.y));ctx.closePath();
+  ctx.strokeStyle='rgba(139,26,26,.22)';ctx.lineWidth=1.2;ctx.stroke();
+  // Progress figure (crown/pawn advancing)
+  bProg+=(bProgT-bProg)*.08;
+  const pc=Math.min(Math.floor(bProg),cols-1);
+  const fr=bProg-Math.floor(bProg);
+  const row=rows-1;
+  const c0=cell(pc,row),c1=cell(Math.min(pc+1,cols-1),row);
+  const px=c0.bl.x+(c0.br.x-c0.bl.x)*.5+(c1.bl.x-c0.bl.x)*fr;
+  const py=c0.bl.y-3;
+  const gg=ctx.createRadialGradient(px,py,0,px,py,18);
+  gg.addColorStop(0,'rgba(139,26,26,.42)');gg.addColorStop(1,'rgba(139,26,26,0)');
+  ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(px,py,18,7,0,0,Math.PI*2);ctx.fill();
+  // Draw small crown shape
+  ctx.save();ctx.translate(px,py);ctx.scale(.45,.45);
+  ctx.fillStyle='rgba(0,0,0,.5)';
+  ctx.beginPath();ctx.ellipse(0,2,12,4,0,0,Math.PI*2);ctx.fill();
+  const cg=ctx.createLinearGradient(-8,-24,8,0);
+  cg.addColorStop(0,'#e03030');cg.addColorStop(.5,'#8b1a1a');cg.addColorStop(1,'#3a0808');
+  ctx.fillStyle=cg;
+  // Crown shape
+  ctx.beginPath();
+  ctx.moveTo(-10,0);ctx.lineTo(-10,-12);
+  ctx.lineTo(-6,-8);ctx.lineTo(0,-16);ctx.lineTo(6,-8);ctx.lineTo(10,-12);ctx.lineTo(10,0);
+  ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.fillStyle='rgba(139,26,26,.28)';
+  ctx.font='7px Cinzel,serif';ctx.textAlign='center';
+  ctx.fillText('CÂMARA DO PODER',W/2,H-5);
+  requestAnimationFrame(drawBoard);
+}
+
+/* ═══════════════════════════════════
+   SVG ICONS — 3D symbolic elements
+═══════════════════════════════════ */
+function getIcon(type,sz=80){
+  const s=sz,r='#8b1a1a',r2='#5a0a0a',r3='#2a0505',rx='#c02020',g='#2a2424',gx='#504444',w='rgba(240,235,224,.7)';
+  const icons={
+    throne:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <linearGradient id="tg${sz}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${rx}"/><stop offset="50%" stop-color="${r}"/><stop offset="100%" stop-color="${r3}"/></linearGradient>
+      <filter id="tf${sz}"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="${r2}" flood-opacity=".7"/></filter>
+    </defs>
+    <ellipse cx="40" cy="71" rx="20" ry="4" fill="rgba(0,0,0,.5)"/>
+    <rect x="22" y="18" width="36" height="44" rx="2" fill="${r3}" stroke="${r2}" stroke-width="1.2" filter="url(#tf${sz})"/>
+    <rect x="18" y="47" width="6" height="7" rx="1" fill="${r3}" stroke="${r2}" stroke-width="1"/>
+    <rect x="56" y="47" width="6" height="7" rx="1" fill="${r3}" stroke="${r2}" stroke-width="1"/>
+    <rect x="18" y="54" width="44" height="10" rx="2" fill="url(#tg${sz})" filter="url(#tf${sz})"/>
+    <rect x="26" y="64" width="6" height="10" rx="1" fill="${r2}" stroke="${r3}" stroke-width=".8"/>
+    <rect x="48" y="64" width="6" height="10" rx="1" fill="${r2}" stroke="${r3}" stroke-width=".8"/>
+    <path d="M24 18 Q40 10 56 18" stroke="${r}" stroke-width="1.5" fill="none"/>
+    <circle cx="40" cy="10" r="4" fill="${r}"/><circle cx="24" cy="18" r="2.5" fill="${r2}"/><circle cx="56" cy="18" r="2.5" fill="${r2}"/>
+    </svg>`,
+
+    crown:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <linearGradient id="crg${sz}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${rx}"/><stop offset="50%" stop-color="${r}"/><stop offset="100%" stop-color="${r3}"/></linearGradient>
+      <filter id="crf${sz}"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="${r2}" flood-opacity=".75"/></filter>
+    </defs>
+    <ellipse cx="40" cy="68" rx="24" ry="5" fill="rgba(0,0,0,.5)"/>
+    <path d="M16 62 L16 40 L26 50 L40 24 L54 50 L64 40 L64 62 Z" fill="url(#crg${sz})" filter="url(#crf${sz})"/>
+    <rect x="14" y="60" width="52" height="8" rx="2" fill="${r2}"/>
+    <circle cx="40" cy="22" r="4" fill="${rx}"/>
+    <circle cx="16" cy="40" r="3" fill="${r}"/><circle cx="64" cy="40" r="3" fill="${r}"/>
+    </svg>`,
+
+    dagger:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <linearGradient id="dgg${sz}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${gx}"/><stop offset="60%" stop-color="${g}"/><stop offset="100%" stop-color="#1a1414"/></linearGradient>
+      <filter id="dgf${sz}"><feDropShadow dx="2" dy="3" stdDeviation="4" flood-color="${r}" flood-opacity=".4"/></filter>
+    </defs>
+    <ellipse cx="40" cy="70" rx="8" ry="3" fill="rgba(0,0,0,.4)"/>
+    <rect x="36" y="52" width="8" height="18" rx="1" fill="${r2}" stroke="${r3}" stroke-width="1"/>
+    <rect x="28" y="48" width="24" height="6" rx="1" fill="url(#dgg${sz})"/>
+    <path d="M34 14 Q40 8 46 14 L44 48 L36 48 Z" fill="url(#dgg${sz})" filter="url(#dgf${sz})"/>
+    <path d="M38 16 L38 44" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+    </svg>`,
+
+    map:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <filter id="mpf${sz}"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".6"/></filter>
+    </defs>
+    <rect x="12" y="14" width="56" height="52" rx="2" fill="#1a1208" stroke="#3a2a14" stroke-width="1.5" filter="url(#mpf${sz})"/>
+    <rect x="12" y="14" width="56" height="52" rx="2" fill="none" stroke="#2a1a08" stroke-width="3"/>
+    <path d="M18 20 Q30 18 36 26 Q42 34 54 28 Q62 24 66 20" stroke="#4a3218" stroke-width=".8" fill="none"/>
+    <path d="M16 32 Q28 30 38 38 Q48 46 62 40 L64 58" stroke="#3a2a12" stroke-width=".6" fill="none"/>
+    <path d="M18 50 Q32 44 44 52 Q52 58 64 54" stroke="#4a3218" stroke-width=".7" fill="none"/>
+    <circle cx="42" cy="34" r="4" fill="${r}" opacity=".7"/>
+    <path d="M42 34 L42 26" stroke="${r}" stroke-width="1.2"/>
+    <circle cx="28" cy="44" r="2.5" fill="${r2}" opacity=".5"/>
+    <circle cx="54" cy="50" r="2" fill="${r2}" opacity=".4"/>
+    </svg>`,
+
+    silhouette:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <filter id="slf${sz}"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="${r}" flood-opacity=".3"/></filter>
+    </defs>
+    <circle cx="40" cy="22" r="9" fill="#1a1414" filter="url(#slf${sz})"/>
+    <path d="M24 60 Q24 40 40 40 Q56 40 56 60" fill="#141010" filter="url(#slf${sz})"/>
+    <line x1="20" y1="60" x2="60" y2="60" stroke="${r2}" stroke-width="1.5" opacity=".6"/>
+    <!-- Shadow figures in back -->
+    <circle cx="20" cy="34" r="5" fill="#100c0c" opacity=".5"/>
+    <path d="M12 54 Q12 38 20 38 Q28 38 28 54" fill="#100c0c" opacity=".4"/>
+    <circle cx="60" cy="34" r="5" fill="#100c0c" opacity=".5"/>
+    <path d="M52 54 Q52 38 60 38 Q68 38 68 54" fill="#100c0c" opacity=".4"/>
+    </svg>`,
+
+    scales:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <linearGradient id="scg${sz}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${gx}"/><stop offset="100%" stop-color="${g}"/></linearGradient>
+      <filter id="scf${sz}"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${r2}" flood-opacity=".4"/></filter>
+    </defs>
+    <line x1="40" y1="14" x2="40" y2="62" stroke="url(#scg${sz})" stroke-width="2" filter="url(#scf${sz})"/>
+    <rect x="36" y="12" width="8" height="4" rx="1" fill="url(#scg${sz})"/>
+    <line x1="40" y1="30" x2="16" y2="40" stroke="url(#scg${sz})" stroke-width="1.5"/>
+    <line x1="40" y1="30" x2="64" y2="34" stroke="url(#scg${sz})" stroke-width="1.5"/>
+    <ellipse cx="16" cy="45" rx="10" ry="4" fill="${r3}" stroke="${r2}" stroke-width="1"/>
+    <ellipse cx="64" cy="39" rx="10" ry="4" fill="${r3}" stroke="${r2}" stroke-width="1"/>
+    <rect x="35" y="62" width="10" height="6" rx="1" fill="${g}"/>
+    </svg>`,
+
+    lion:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <linearGradient id="lng${sz}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${rx}"/><stop offset="60%" stop-color="${r}"/><stop offset="100%" stop-color="${r3}"/></linearGradient>
+      <filter id="lnf${sz}"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="${r2}" flood-opacity=".6"/></filter>
+    </defs>
+    <circle cx="40" cy="38" r="20" fill="${r3}" stroke="${r2}" stroke-width="1.5" filter="url(#lnf${sz})"/>
+    <!-- Mane -->
+    <circle cx="40" cy="38" r="28" fill="none" stroke="${r2}" stroke-width="6" opacity=".35"/>
+    <!-- Face details -->
+    <circle cx="33" cy="34" r="3" fill="${r}" opacity=".8"/>
+    <circle cx="47" cy="34" r="3" fill="${r}" opacity=".8"/>
+    <path d="M34 44 Q40 48 46 44" stroke="${r}" stroke-width="1.5" fill="none"/>
+    <!-- Crown on lion -->
+    <path d="M30 20 L32 26 L38 22 L40 16 L42 22 L48 26 L50 20" stroke="${rx}" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+    </svg>`,
+
+    fort:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <linearGradient id="ftg${sz}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${g}"/><stop offset="100%" stop-color="#100c0c"/></linearGradient>
+      <filter id="ftf${sz}"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity=".7"/></filter>
+    </defs>
+    <rect x="14" y="30" width="52" height="42" fill="url(#ftg${sz})" stroke="${g}" stroke-width="1.5" filter="url(#ftf${sz})"/>
+    <rect x="14" y="20" width="8" height="12" rx="1" fill="url(#ftg${sz})" stroke="${g}" stroke-width="1"/>
+    <rect x="36" y="20" width="8" height="12" rx="1" fill="url(#ftg${sz})" stroke="${g}" stroke-width="1"/>
+    <rect x="58" y="20" width="8" height="12" rx="1" fill="url(#ftg${sz})" stroke="${g}" stroke-width="1"/>
+    <rect x="34" y="50" width="12" height="22" rx="1" fill="${r3}" stroke="${r2}" stroke-width="1"/>
+    <rect x="22" y="38" width="14" height="10" rx="1" fill="${r3}" opacity=".5"/>
+    <rect x="44" y="38" width="14" height="10" rx="1" fill="${r3}" opacity=".5"/>
+    <line x1="14" y1="72" x2="66" y2="72" stroke="${r}" stroke-width="1" opacity=".5"/>
+    </svg>`,
+
+    eye:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <radialGradient id="eyg${sz}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${rx}"/><stop offset="60%" stop-color="${r}"/><stop offset="100%" stop-color="${r3}"/></radialGradient>
+      <filter id="eyf${sz}"><feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="${r}" flood-opacity=".6"/></filter>
+    </defs>
+    <path d="M10 40 Q40 12 70 40 Q40 68 10 40 Z" fill="${r3}" stroke="${r2}" stroke-width="1.5"/>
+    <circle cx="40" cy="40" r="14" fill="${r3}" stroke="${r2}" stroke-width="1"/>
+    <circle cx="40" cy="40" r="8" fill="url(#eyg${sz})" filter="url(#eyf${sz})"/>
+    <circle cx="40" cy="40" r="3" fill="${r3}"/>
+    <circle cx="37" cy="37" r="1.5" fill="${w}" opacity=".4"/>
+    </svg>`,
+
+    sword:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <linearGradient id="swg${sz}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${gx}"/><stop offset="50%" stop-color="${g}"/><stop offset="100%" stop-color="#1a1414"/></linearGradient>
+      <filter id="swf${sz}"><feDropShadow dx="2" dy="2" stdDeviation="4" flood-color="${r}" flood-opacity=".35"/></filter>
+    </defs>
+    <path d="M38 10 L42 10 L46 58 L34 58 Z" fill="url(#swg${sz})" filter="url(#swf${sz})"/>
+    <path d="M38 10 L40 4 L42 10 Z" fill="${gx}"/>
+    <rect x="26" y="56" width="28" height="6" rx="2" fill="${r2}" stroke="${r3}" stroke-width="1"/>
+    <rect x="36" y="62" width="8" height="16" rx="2" fill="${r2}" stroke="${r3}" stroke-width=".8"/>
+    <path d="M39 12 L39 54" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+    </svg>`,
+
+    broken_crown:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <linearGradient id="bcg${sz}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${g}"/><stop offset="100%" stop-color="#1a1414"/></linearGradient>
+      <filter id="bcf${sz}"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="${r2}" flood-opacity=".5"/></filter>
+    </defs>
+    <path d="M16 60 L16 40 L26 50 L40 24 L54 50 L64 40 L64 60 Z" fill="url(#bcg${sz})" filter="url(#bcf${sz})" opacity=".7"/>
+    <rect x="14" y="58" width="52" height="8" rx="2" fill="${g}" opacity=".7"/>
+    <!-- Crack -->
+    <path d="M38 24 L35 40 L42 48 L38 60" stroke="${r}" stroke-width="2" opacity=".8"/>
+    <path d="M38 42 L44 45" stroke="${r}" stroke-width="1" opacity=".6"/>
+    </svg>`,
+
+    hand_shadow:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <filter id="hsf${sz}"><feDropShadow dx="4" dy="4" stdDeviation="6" flood-color="${r}" flood-opacity=".5"/></filter>
+    </defs>
+    <!-- Extended hand -->
+    <path d="M22 50 Q20 36 26 30 L30 24 Q32 20 36 22 L36 34 L38 22 Q40 18 44 20 L44 34 L46 22 Q48 18 52 20 L52 34 L54 28 Q56 24 58 26 L56 50 Q54 58 40 58 Q26 58 22 50 Z" fill="#1a1414" filter="url(#hsf${sz})" opacity=".8"/>
+    <!-- Shadow extending behind -->
+    <path d="M30 58 Q20 70 16 76" stroke="#100c0c" stroke-width="8" stroke-linecap="round" opacity=".6" filter="url(#hsf${sz})"/>
+    </svg>`,
+
+    hourglass:`<svg width="${s}" height="${s}" viewBox="0 0 80 80" fill="none"><defs>
+      <linearGradient id="hgg${sz}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${rx}"/><stop offset="100%" stop-color="${r3}"/></linearGradient>
+      <filter id="hgf${sz}"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${r2}" flood-opacity=".5"/></filter>
+    </defs>
+    <rect x="20" y="10" width="40" height="5" rx="1" fill="${g}"/>
+    <rect x="20" y="65" width="40" height="5" rx="1" fill="${g}"/>
+    <path d="M22 15 Q40 40 58 65 L22 65 Q40 40 58 15 Z" fill="${r3}" stroke="${r2}" stroke-width="1" filter="url(#hgf${sz})"/>
+    <!-- Sand (partial) -->
+    <path d="M28 15 Q40 30 52 15 Z" fill="url(#hgg${sz})" opacity=".6"/>
+    <ellipse cx="40" cy="56" rx="10" ry="5" fill="url(#hgg${sz})" opacity=".5"/>
+    <line x1="40" y1="36" x2="40" y2="50" stroke="${r}" stroke-width="1" opacity=".7"/>
+    </svg>`
+  };
+  return icons[type]||icons.throne;
+}
+
+/* ═══════════════════════════════════
+   QUESTIONS — 40 + 5 BÔNUS
+═══════════════════════════════════ */
+const QS=[
+/* ══ NÍVEL 1 — FUNDAMENTOS DO PODER ══ */
+{lv:'l1',lvN:'I · Fundamentos',icon:'throne',concept:'Virtù vs Fortuna',
+ vtitle:'O Trono e o Destino',vdesc:'A virtù do príncipe contra os caprichos da fortuna',
+ q:'Segundo Maquiavel, qual é a relação correta entre virtù e fortuna para o governante eficaz?',
+ sc:null,
+ opts:['A fortuna determina tudo; o príncipe deve apenas adaptar-se ao que o destino impõe',
+       'A virtù é a capacidade de agir com força e habilidade para domar a fortuna, que é imprevisível',
+       'A fortuna favorece os virtuosos moralmente; bondade atrai oportunidade',
+       'Virtù e fortuna são equivalentes; o equilíbrio entre ambas garante o sucesso do príncipe'],
+ ok:1,concept_expl:'Virtù vs Fortuna',
+ expl:'Para Maquiavel, a fortuna é como um rio que pode ser desviado por diques e represas preparados com antecedência. A <em>virtù</em> não é virtude moral — é habilidade, força, energia e capacidade de ação decisiva. O governante eficaz não espera o destino: ele o molda. Maquiavel estima que a fortuna controla metade dos eventos humanos, mas a outra metade pode ser controlada pela virtù. A passividade é fatal.'},
+
+{lv:'l1',lvN:'I · Fundamentos',icon:'crown',concept:'Novos Principados',
+ vtitle:'A Coroa Conquistada',vdesc:'O poder adquirido exige métodos distintos do poder herdado',
+ q:'Por que Maquiavel afirma que os principados novos são mais difíceis de manter do que os hereditários?',
+ sc:null,
+ opts:['Porque o povo sempre prefere os governantes antigos por tradição sentimental',
+       'Porque o príncipe novo deve inevitavelmente ofender aqueles que o ajudaram e não pode satisfazer plenamente a todos',
+       'Porque as leis dos principados antigos são mais estáveis e difíceis de reformar',
+       'Porque o príncipe hereditário tem mais riqueza acumulada para distribuir como recompensa'],
+ ok:1,concept_expl:'Principados Novos',
+ expl:'Maquiavel observa com precisão clínica: quem conquista o poder inevitavelmente cria inimigos entre os que perderam privilégios com a mudança, enquanto os que o apoiaram raramente ficam satisfeitos com as recompensas recebidas. Os hereditários governam pela inércia da tradição. Os novos governam contra a resistência ativa. Esta é a contradição estrutural do poder conquistado.'},
+
+{lv:'l1',lvN:'I · Fundamentos',icon:'lion',concept:'O Leão e a Raposa',
+ vtitle:'A Besta Dupla',vdesc:'Força e astúcia — o príncipe deve saber ser ambos',
+ q:'Qual é o significado estratégico das metáforas do leão e da raposa em O Príncipe?',
+ sc:null,
+ opts:['O leão simboliza coragem moral; a raposa, diplomacia ética',
+       'O príncipe deve escolher entre força ou astúcia conforme sua personalidade natural',
+       'O príncipe deve ser ao mesmo tempo leão — para intimidar — e raposa — para identificar armadilhas',
+       'O leão representa o povo; a raposa, os nobres que o príncipe deve equilibrar'],
+ ok:2,concept_expl:'Leão e Raposa',
+ expl:'Maquiavel retoma a fábula de Quíron, o centauro metade humano e metade besta, para afirmar que o príncipe precisa de ambas as naturezas. Só a força do leão não basta — armadilhas o pegam. Só a astúcia da raposa não basta — lobos a devoram. O governante eficaz transita entre os dois modos conforme a situação exige. Esta é a lógica da adaptação sem princípio fixo.'},
+
+{lv:'l1',lvN:'I · Fundamentos',icon:'map',concept:'Modos de Adquirir',
+ vtitle:'O Mapa da Conquista',vdesc:'Cada território exige estratégia própria de dominação',
+ q:'Maquiavel distingue principados adquiridos por virtù própria daqueles adquiridos pela fortuna ou armas alheias. Por que o primeiro é mais sólido?',
+ sc:null,
+ opts:['Porque a virtù própria é moralmente superior, o que gera respeito duradouro no povo',
+       'Porque quem chegou ao poder pela própria força sabe como defendê-lo e não depende de outros para mantê-lo',
+       'Porque os principados conquistados por fortuna geralmente têm leis mais fracas e menos resistência interna',
+       'Porque o príncipe que usou armas alheias ficou endividado com aliados que eventualmente cobrarão o preço'],
+ ok:1,concept_expl:'Virtù Própria',
+ expl:'Para Maquiavel, Moisés, Rômulo e Ciro chegaram ao poder pela própria virtù — e por isso foram capazes de mantê-lo mesmo diante de resistência. Quem sobe pela fortuna desce quando ela muda, porque nunca desenvolveu as estruturas internas de poder. A dependência de terceiros é uma fragilidade estrutural que o tempo inevitavelmente revela.'},
+
+{lv:'l1',lvN:'I · Fundamentos',icon:'silhouette',concept:'A Natureza Humana',
+ vtitle:'A Multidão na Penumbra',vdesc:'O governante deve conhecer o que move os homens',
+ q:'Qual é a visão de Maquiavel sobre a natureza humana e como ela deve influenciar a estratégia do governante?',
+ sc:null,
+ opts:['Os homens são fundamentalmente bons; a má governança os corrompe',
+       'Os homens são inconstantes, ingratos, dissimulados e movidos pelo interesse — o governante deve calcular a partir disso',
+       'A natureza humana é neutra; o ambiente político e as leis determinam o comportamento coletivo',
+       'Os homens respeitam acima de tudo a virtude e o exemplo moral de seus líderes'],
+ ok:1,concept_expl:'Natureza Humana',
+ expl:'A antropologia política de Maquiavel é radicalmente realista: "os homens são ingratos, volúveis, simuladores, fujidios do perigo, ávidos de ganho". Governar a partir de ilusões sobre a bondade humana é construir sobre areia. O príncipe que compreende esta natureza pode antecipar traições, calibrar recompensas e estruturar relações de poder sem se surpreender com comportamentos que são, simplesmente, humanos.'},
+
+{lv:'l1',lvN:'I · Fundamentos',icon:'fort',concept:'Forças Próprias',
+ vtitle:'A Fortaleza do Príncipe',vdesc:'Exércitos mercenários são espadas de aluguel',
+ q:'Por que Maquiavel condena o uso de tropas mercenárias e auxiliares?',
+ sc:null,
+ opts:['Porque mercenários são mais caros e ineficientes do que soldados treinados com disciplina regular',
+       'Porque o uso de forças alheias cria dependência e mercenários não têm motivação para morrer por um príncipe que não é deles',
+       'Porque as tropas auxiliares trazem costumes estrangeiros que contaminam a cultura do principado',
+       'Porque a lei romana, que Maquiavel admira, proibía o uso de mercenários em conflitos internos'],
+ ok:1,concept_expl:'Forças Próprias',
+ expl:'Maquiavel via os mercenários italianos de seu tempo como a causa da destruição da Itália. Soldados de aluguel não arriscam a vida pela causa — recuam quando a batalha fica séria. Os auxiliares são piores: se vencem, o príncipe fica dependente deles; se perdem, ele é destruído junto. Apenas exércitos próprios, com motivação genuína, são instrumentos confiáveis de poder.'},
+
+{lv:'l1',lvN:'I · Fundamentos',icon:'scales',concept:'Medo vs Amor',
+ vtitle:'A Balança do Governante',vdesc:'O que sustenta o poder quando a gratidão desaparece',
+ q:'Qual é a conclusão de Maquiavel sobre ser amado ou temido pelo povo?',
+ sc:null,
+ opts:['Ser amado é superior porque cria lealdade genuína que persiste mesmo em momentos de crise',
+       'Ser temido é superior porque o medo é um instrumento mais confiável de controle do que o afeto',
+       'O ideal é ser amado, mas se for necessário escolher, ser temido é mais seguro — desde que não se seja odiado',
+       'O equilíbrio exato entre amor e temor é a única posição sustentável a longo prazo para o governante'],
+ ok:2,concept_expl:'Medo vs Amor',
+ expl:'A frase exata de Maquiavel: é "muito mais seguro ser temido do que amado, quando se tem de optar entre um e outro". O amor depende dos outros — e os homens rompem laços afetivos quando o interesse fala mais alto. O medo depende do próprio príncipe — da ameaça de punição que ele controla. Mas o temor nunca deve degenerar em ódio, que é o único estado verdadeiramente perigoso.'},
+
+{lv:'l1',lvN:'I · Fundamentos',icon:'eye',concept:'O Povo e os Grandes',
+ vtitle:'O Olho que Governa',vdesc:'O príncipe vê o campo de forças entre povo e nobres',
+ q:'Como Maquiavel descreve a dinâmica entre o povo e os grandes nobres no interior de um principado?',
+ sc:null,
+ opts:['Povo e nobres têm interesses fundamentalmente compatíveis que o príncipe deve harmonizar',
+       'O povo deseja apenas não ser oprimido; os grandes desejam oprimir e comandar — o príncipe deve navegar entre esses humores',
+       'Os nobres são os aliados naturais do príncipe; o povo é a principal ameaça à estabilidade',
+       'O povo é a base mais confiável do poder porque é numeroso e imprevisível quando revoltado'],
+ ok:1,concept_expl:'Humores Políticos',
+ expl:'Maquiavel identifica dois "humores" fundamentais: o povo quer apenas não ser dominado; os grandes querem dominar. O príncipe novo deve satisfazer o povo, pois ele é numeroso e difícil de combater se inimigo. Para se proteger dos grandes, pode promovê-los ou destruí-los — mas nunca ignorá-los. Esta análise de campo de forças é a base da engenharia política maquiaveliana.'},
+
+{lv:'l1',lvN:'I · Fundamentos',icon:'dagger',concept:'Eliminação dos Rivais',
+ vtitle:'O Punhal Necessário',vdesc:'A extinção de linhas rivais como seguro de estabilidade',
+ q:'Ao conquistar um principado que possuía príncipe hereditário, qual é a recomendação de Maquiavel?',
+ sc:null,
+ opts:['Manter o príncipe derrotado como aliado para aproveitar sua legitimidade histórica junto ao povo',
+       'Extinguir a família do príncipe derrotado, pois nenhuma reconciliação é possível com quem perdeu o trono',
+       'Exilar o príncipe derrotado para território neutro onde não possa organizar resistência',
+       'Oferecer ao príncipe derrotado um posto de governo menor para transformá-lo em aliado leal'],
+ ok:1,concept_expl:'Extinção das Linhagens',
+ expl:'Maquiavel é implacável neste ponto: "quem se torna príncipe de uma cidade acostumada à liberdade e não a destrói, será destruído por ela". A linhagem derrotada jamais aceita a derrota como definitiva — seus membros vivem à espera de revanche. A compaixão aqui não é virtude: é adiamento do inevitável conflito com juros de ressentimento acumulado.'},
+
+{lv:'l1',lvN:'I · Fundamentos',icon:'hourglass',concept:'O Tempo Estratégico',
+ vtitle:'O Tempo e o Mal',vdesc:'Males lentos são mais destrutivos que males rápidos',
+ q:'O que Maquiavel recomenda sobre o timing da crueldade necessária?',
+ sc:null,
+ opts:['A crueldade deve ser dosada lentamente para que o povo se acostume gradualmente com o rigor do novo governo',
+       'A crueldade deve ser aplicada toda de uma vez, rapidamente, para que cause menos dano e possa ser esquecida mais rápido',
+       'A crueldade jamais deve ser usada pois destrói inevitavelmente a imagem do governante',
+       'A crueldade deve ser adiada o máximo possível para preservar a popularidade nos primeiros anos'],
+ ok:1,concept_expl:'Males Bem Usados',
+ expl:'A frase original: "os males devem ser feitos todos de uma vez para que, sendo menos provados, ofendam menos; os benefícios devem ser feitos pouco a pouco para que sejam saboreados melhor". Esta é uma das intuições mais frias e precisas da obra: crueldade concentrada no início permite cicatrizar e ser esquecida. Crueldade distribuída no tempo mantém o povo em estado permanente de sofrimento e raiva.'},
+
+/* ══ NÍVEL 2 — APARÊNCIA VS REALIDADE ══ */
+{lv:'l2',lvN:'II · Aparência vs Realidade',icon:'eye',concept:'A Máscara do Príncipe',
+ vtitle:'O Olho que Calcula',vdesc:'O que o príncipe parece importa mais do que o que ele é',
+ q:'Maquiavel afirma que o príncipe não precisa ter todas as qualidades, mas precisa parecer tê-las. Por quê?',
+ sc:null,
+ opts:['Porque a aparência é suficiente para governar enquanto nenhuma crise real se apresenta',
+       'Porque os homens julgam mais pelos olhos do que pelas mãos — e o povo vê resultados, não métodos',
+       'Porque a hipocrisia política é moralmente aceitável quando protege o bem comum do Estado',
+       'Porque a reputação é mais fácil de construir do que o caráter genuíno, especialmente em início de governo'],
+ ok:1,concept_expl:'Aparência e Realidade',
+ expl:'"Todos veem o que pareces; poucos sentem o que és." Esta é a lei fundamental da política de imagem em Maquiavel. O povo não tem acesso aos bastidores do poder — ele vê resultados, discursos, gestos públicos. O príncipe que administra bem sua aparência controla a realidade percebida, que é politicamente mais importante do que a realidade objetiva. Os olhos governam mais do que os fatos.'},
+
+{lv:'l2',lvN:'II · Aparência vs Realidade',icon:'scales',concept:'A Palavra do Príncipe',
+ vtitle:'A Balança da Promessa',vdesc:'Promessas são instrumentos; a fidelidade é circunstancial',
+ q:'Como Maquiavel trata a questão da fidelidade às promessas?',
+ sc:null,
+ opts:['O príncipe deve sempre manter sua palavra pois a credibilidade é o fundamento do poder a longo prazo',
+       'O príncipe pode e deve quebrar promessas quando o bem do Estado exige e as razões que as motivaram mudaram',
+       'Promessas feitas em público devem ser mantidas; promessas feitas em privado podem ser rompidas sem consequências',
+       'O príncipe deve evitar fazer promessas para nunca ter que quebrá-las — o silêncio é mais seguro'],
+ ok:1,concept_expl:'Fidelidade Estratégica',
+ expl:'"Um senhor prudente não pode nem deve manter a palavra dada quando tal manutenção se volte contra ele e quando as razões que o fizeram prometer já não existem." Para Maquiavel, promessas são acordos condicionais — não obrigações absolutas. O príncipe que se prende às suas palavras quando as circunstâncias mudaram é escravo do passado. Mas deve sempre ter uma boa justificativa, pois a aparência de boa-fé precisa ser mantida.'},
+
+{lv:'l2',lvN:'II · Aparência vs Realidade',icon:'silhouette',concept:'Controle de Narrativa',
+ vtitle:'As Sombras do Povo',vdesc:'A opinião pública é argila para mãos hábeis',
+ q:'Qual é a estratégia de Maquiavel para o príncipe que precisou tomar medidas impopulares?',
+ sc:'Um governante novo precisou aumentar impostos drasticamente para financiar a defesa do território. O povo murmurava. Seus conselheiros divergem sobre como proceder.',
+ opts:['Explicar honestamente ao povo a necessidade das medidas e apelar à compreensão coletiva',
+       'Fazer com que outros executem as medidas impopulares e, quando necessário, sacrificá-los como responsáveis pelos males',
+       'Revogar as medidas para recuperar popularidade e buscar fontes alternativas de financiamento',
+       'Ignorar o descontentamento enquanto a necessidade militar permanecer — o povo perdoa quando o perigo passa'],
+ ok:1,concept_expl:'O Bode Expiatório',
+ expl:'Maquiavel cita Cesare Bórgia e Remirro de Orco como exemplo paradigmático: Bórgia usou Remirro para pacificar a Romanha com crueldade, depois o fez matar e expor publicamente, transferindo para ele toda a responsabilidade pelos males. O príncipe preservou sua imagem enquanto o instrumento sujo foi descartado. Esta é a lógica do intermediário sacrificável.'},
+
+{lv:'l2',lvN:'II · Aparência vs Realidade',icon:'lion',concept:'Virtudes como Ferramentas',
+ vtitle:'A Besta com Face de Santo',vdesc:'Piedade, fé, humanidade — instrumentos de imagem',
+ q:'Quais virtudes Maquiavel considera essencial que o príncipe aparente possuir?',
+ sc:null,
+ opts:['Sabedoria, coragem, temperança e justiça — as quatro virtudes cardeais aristotélicas',
+       'Generosidade, misericórdia, lealdade, humanidade, piedade e fé — e especialmente a religião',
+       'Modéstia, discrição, prudência e paciência — virtudes da contenção que geram respeito silencioso',
+       'Honestidade, transparência, consistência e coerência — pois a hipocrisia é eventualmente revelada'],
+ ok:1,concept_expl:'Virtudes Aparentes',
+ expl:'Maquiavel lista explicitamente: "parece necessário ao príncipe ser misericordioso, fiel, humano, íntegro, religioso — e também sabê-las usar ou não usar segundo a necessidade." A religião ocupa lugar especial porque as massas são movidas pela fé. O príncipe deve parecer devotíssimo mesmo que raramente aja conforme os preceitos — pois os homens julgam pelas aparências.'},
+
+{lv:'l2',lvN:'II · Aparência vs Realidade',icon:'map',concept:'Generosidade e Avareza',
+ vtitle:'O Mapa dos Recursos',vdesc:'Generosidade que esgota é pior que avareza que conserva',
+ q:'Por que Maquiavel defende que o príncipe deve evitar a generosidade excessiva?',
+ sc:null,
+ opts:['Porque a generosidade cria expectativa de continuidade que o príncipe não pode sempre cumprir',
+       'Porque para ser generoso o príncipe precisa tributar excessivamente o povo, gerando ódio — pior que parecer avarento',
+       'Porque a generosidade atrai parasitas que esgotam os recursos sem contribuir para a estabilidade do Estado',
+       'Porque a avareza é percebida pelo povo como sinal de disciplina e competência administrativa'],
+ ok:1,concept_expl:'Generosidade Estratégica',
+ expl:'A análise de Maquiavel é impiedosa: o príncipe generoso com recursos próprios logo os esgota; então precisa tributar pesadamente. O povo que antes o elogiava como generoso começa a odiá-lo como extorsivo. O príncipe que começou avaro é criticado por poucos, mas preserva recursos para defender o Estado sem sobrecarregar o povo. A reputação de avareza é preferível à de extorsionário.'},
+
+{lv:'l2',lvN:'II · Aparência vs Realidade',icon:'fort',concept:'Crueldade Bem Usada',
+ vtitle:'A Fortaleza da Imagem',vdesc:'Aparentar clemência enquanto se age com rigor',
+ q:'Maquiavel distingue crueldade "bem usada" de crueldade "mal usada". Qual é a diferença essencial?',
+ sc:'Dois príncipes novos tomaram o poder. O primeiro eliminou seus inimigos rapidamente no início e depois governou com estabilidade. O segundo distribuiu castigos ao longo de anos, nunca sentindo seguro.',
+ opts:['O primeiro usou crueldade bem — rapidamente, com propósito de segurança, sem continuar no tempo',
+       'O segundo usou crueldade melhor — distribuída no tempo, ela parece mais justa e moderada ao povo',
+       'Ambos erraram — qualquer uso de crueldade é contraproducente e gera inimigos duradouros',
+       'O primeiro arriscou mais — crueldade concentrada pode gerar revolta imediata se excessiva'],
+ ok:0,concept_expl:'Crueldade Bem Usada',
+ expl:'A "crueldade bem usada" é aquela aplicada de uma só vez no início, por necessidade de segurança, e que depois cessa. Permite que o príncipe se reconcilie com os súditos com benefícios. A "mal usada" cresce com o tempo, alimentada pelo medo e pela insegurança — o povo nunca descansa, e o príncipe nunca se sente seguro. Tempo e crueldade são inversamente proporcionais à legitimidade.'},
+
+{lv:'l2',lvN:'II · Aparência vs Realidade',icon:'hand_shadow',concept:'A Sombra do Poder',
+ vtitle:'A Mão e Sua Sombra',vdesc:'O poder real opera onde a imagem não alcança',
+ q:'O que Maquiavel quer dizer quando afirma que o príncipe deve aprender a usar tanto as leis quanto a força?',
+ sc:null,
+ opts:['Que as leis são o instrumento primário de governo; a força é o recurso de emergência apenas',
+       'Que as leis sozinhas são insuficientes porque os homens não as respeitam sempre — a força é o que torna as leis efetivas',
+       'Que o príncipe deve equilibrar legislação progressiva com capacidade militar defensiva',
+       'Que força sem lei é tirania; lei sem força é ilusão — ambas em equilíbrio constituem governo legítimo'],
+ ok:1,concept_expl:'Lei e Força',
+ expl:'"Os modos de combate são dois: um com as leis, outro com a força. O primeiro é próprio do homem, o segundo das bestas." Mas como as leis muitas vezes não bastam, é preciso recorrer à força. O príncipe deve saber ser ambos — homem e besta. Leis sem poder coercitivo são sugestões. Força sem ordenamento legal é caos. O que Maquiavel aponta é que leis dependem de força para existir na prática.'},
+
+{lv:'l2',lvN:'II · Aparência vs Realidade',icon:'throne',concept:'Imagem Religiosa',
+ vtitle:'O Trono e o Altar',vdesc:'A religião como instrumento de legitimidade',
+ q:'Qual é o papel estratégico da religião na teoria política de Maquiavel?',
+ sc:null,
+ opts:['A religião é o fundamento moral genuíno que deve orientar as decisões do príncipe',
+       'A religião é irrelevante para a política — o poder se baseia apenas em força e interesse',
+       'A religião é um instrumento de controle social e legitimação do poder; o príncipe deve aparentar piedade',
+       'A religião protege o príncipe de ataques externos, pois governantes religiosos raramente são atacados'],
+ ok:2,concept_expl:'Religião e Poder',
+ expl:'Maquiavel admira profundamente como Moisés, fundador, usou a autoridade divina para impor sua vontade. Nos Discursos, analisa como a religião romana foi instrumento de Rômulo para disciplinar o povo. O príncipe que parece devoto tem as massas ao seu lado — pois o povo é conduzido pela aparência e pelos sentimentos, não pela análise racional. A piedade aparente é poder real.'},
+
+{lv:'l2',lvN:'II · Aparência vs Realidade',icon:'dagger',concept:'Inimigos e Aduladores',
+ vtitle:'O Punhal da Lisonja',vdesc:'O adulador é mais perigoso que o inimigo declarado',
+ q:'Como Maquiavel descreve o perigo dos aduladores na corte do príncipe?',
+ sc:null,
+ opts:['Aduladores são inofensivos se o príncipe os mantiver em posições sem poder real de decisão',
+       'As cortes são cheias de aduladores porque os homens se comprazem tanto em seus próprios atos que mal se defendem desta praga',
+       'O risco dos aduladores é apenas externo — eles podem vazar segredos de Estado a inimigos',
+       'O príncipe deve eliminar aduladores progressivamente, substituindo-os por conselheiros técnicos imparciais'],
+ ok:1,concept_expl:'O Perigo dos Aduladores',
+ expl:'Maquiavel identifica a adulação como um dos maiores perigos porque os homens gostam de ser elogiados — e por isso abrem a porta para a lisonja. A solução: o príncipe deve cercar-se de pessoas que digam a verdade e punir aquelas que mentem para agradá-lo. Mas deve perguntar quando quiser, não quando o outro quiser — para controlar o fluxo de informação honesta.'},
+
+{lv:'l2',lvN:'II · Aparência vs Realidade',icon:'eye',concept:'A Reputação',
+ vtitle:'O Olho Público',vdesc:'Reputação é a fortaleza mais poderosa do governante',
+ q:'De que forma Maquiavel afirma que um príncipe pode conquistar reputação extraordinária junto ao povo?',
+ sc:null,
+ opts:['Demonstrando consistência moral e sendo sempre justo, mesmo quando custoso politicamente',
+       'Realizando grandes empreendimentos e dando exemplos raros de si mesmo — construindo admiração através de atos extraordinários',
+       'Distribuindo riqueza com generosidade e financiando obras públicas que beneficiem o povo diretamente',
+       'Evitando controvérsias e mantendo posição neutral nas disputas internas para ser aceito por todas as facções'],
+ ok:1,concept_expl:'Construção de Reputação',
+ expl:'Maquiavel usa Fernando de Aragão como exemplo: alguém que, sob pretexto de religião, realizou grandes empreendimentos que mantiveram os súditos "suspensos e admirados". A reputação extraordinária nasce de atos fora do ordinário — não da consistência rotineira. O povo precisa de algo para admirar, algo que transcenda o esperado. Grandeza percebida é grandeza política.'},
+
+/* ══ NÍVEL 3 — DOMÍNIO E MANUTENÇÃO ══ */
+{lv:'l3',lvN:'III · Domínio e Manutenção',icon:'fort',concept:'Fortalezas',
+ vtitle:'A Fortaleza Real e Ilusória',vdesc:'O melhor muro é o não ser odiado',
+ q:'Maquiavel avalia o valor das fortalezas físicas como instrumento de defesa do poder. Qual é sua conclusão?',
+ sc:null,
+ opts:['Fortalezas são essenciais — todo príncipe deve construir e manter posições militares defensivas',
+       'A melhor fortaleza é não ser odiado pelo povo — um príncipe amado pelo povo não precisa de muros',
+       'Fortalezas são úteis apenas para principados pequenos e territorialmente vulneráveis',
+       'Fortalezas devem ser destruídas pois dão aos inimigos internos a ilusão de que podem resistir ao príncipe'],
+ ok:1,concept_expl:'Fortalezas Físicas vs Políticas',
+ expl:'A conclusão de Maquiavel é paradoxal: "A melhor fortaleza que existe é não ser odiado pelo povo". Fortalezas de pedra não protegem de quem está dentro — e as revoltas vêm de dentro. O príncipe que precisa de fortaleza para se proteger do próprio povo já perdeu a batalha política mais importante. A popularidade é a defesa mais sólida e mais barata que existe.'},
+
+{lv:'l3',lvN:'III · Domínio e Manutenção',icon:'silhouette',concept:'Eliminação de Ameaças',
+ vtitle:'As Silhuetas do Perigo',vdesc:'Inimigos dentro e fora das muralhas',
+ q:'Qual estratégia Maquiavel recomenda para o príncipe que identificou aliados que se tornaram ameaças ao seu poder?',
+ sc:'Um príncipe consolidado percebe que dois de seus conselheiros mais influentes estão construindo bases de poder independentes e cultivando relações diretas com o povo sem sua mediação.',
+ opts:['Confrontar os conselheiros diretamente em conselho público, demonstrando que o príncipe está informado',
+       'Fingir ignorância enquanto monitora sua expansão, para não revelar as fontes de informação',
+       'Agir antes que a ameaça se consolide — eliminar, neutralizar ou afastar antes que a rede deles seja poderosa demais',
+       'Oferecer promoção e responsabilidade ainda maior para transformar ambição em comprometimento'],
+ ok:2,concept_expl:'Antecipação da Ameaça',
+ expl:'Maquiavel é explícito: os príncipes bem-sucedidos agem sobre os problemas antes que eles cresçam. "Os romanos faziam o que todos os prudentes príncipes devem fazer: considerar não apenas os males presentes, mas os futuros, e provê-los com toda diligência." Esperar que a ameaça amadureça para ter certeza é a estratégia do imprudente. O poder age preventivamente.'},
+
+{lv:'l3',lvN:'III · Domínio e Manutenção',icon:'dagger',concept:'O Uso da Crueldade',
+ vtitle:'O Punhal do Estado',vdesc:'A violência como instrumento cirúrgico de estabilidade',
+ q:'Como Cesare Bórgia serve de exemplo positivo para Maquiavel na questão da manutenção do poder?',
+ sc:null,
+ opts:['Bórgia é exemplo negativo — sua crueldade excessiva levou à sua queda e deve ser evitada',
+       'Bórgia é exemplo de como a sorte favorece os ousados, mas a virtù insuficiente os destrói quando a sorte muda',
+       'Bórgia demonstrou como atos aparentemente cruéis produzem ordem, unidade e segurança — sendo mais misericordioso que a desordem',
+       'Bórgia é exemplo de como exércitos próprios são superiores aos mercenários, independentemente da crueldade usada'],
+ ok:2,concept_expl:'Crueldade Ordenada',
+ expl:'Maquiavel defende Bórgia explicitamente: "não posso censurá-lo." A Romanha que Bórgia herdou estava em caos — violência, roubos, impunidade. Suas ações, aparentemente bárbaras, produziram ordem onde havia caos. Maquiavel compara com a Florença "misericordiosa" que permitiu que Pistoia fosse destruída por conflitos internos. A desordem tolerada é mais cruel do que a punição aplicada.'},
+
+{lv:'l3',lvN:'III · Domínio e Manutenção',icon:'crown',concept:'Controle de Aliados',
+ vtitle:'A Coroa e as Lealdades',vdesc:'Aliados são investimentos que devem render ou ser liquidados',
+ q:'Qual é a postura estratégica de Maquiavel em relação aos aliados que ajudaram o príncipe a chegar ao poder?',
+ sc:'Um príncipe novo deve lealdade a três facções que financiaram sua ascensão. Cada uma exige recompensas incompatíveis entre si.',
+ opts:['Honrar as três lealdades proporcionalmente, mesmo que isso comprometa parcialmente cada uma das alianças',
+       'Recompensar generosamente todos os que ajudaram enquanto o princípio de gratidão ainda é vivo e esperado',
+       'Satisfazer os que o ajudaram por razões estratégicas genuínas e eliminar os que esperavam extorsão do apoio dado',
+       'Manter a promessa de recompensa apenas com os mais poderosos — os mais fracos não podem punir a decepção'],
+ ok:2,concept_expl:'Aliados e Lealdades',
+ expl:'Maquiavel distingue dois tipos de apoiadores: os que o ajudaram por compatibilidade de interesses genuínos (esses devem ser recompensados e mantidos perto) e os que o fizeram por oportunismo, esperando usar o príncipe (esses são perigosos e devem ser neutralizados antes de perceber que foram decepcionados). Aliança não é gratidão — é interesse mútuo calculado.'},
+
+{lv:'l3',lvN:'III · Domínio e Manutenção',icon:'map',concept:'Conquista e Consolidação',
+ vtitle:'O Mapa da Consolidação',vdesc:'Conquistar é menor arte do que manter conquistado',
+ q:'Por que Maquiavel aconselha o príncipe a ir morar pessoalmente nos territórios recém-conquistados?',
+ sc:null,
+ opts:['Para conhecer melhor a cultura local e adaptar o governo às tradições do novo território',
+       'Para demonstrar ao povo conquistado que o príncipe os respeita o suficiente para compartilhar seu território',
+       'Para perceber os problemas na origem, responder rapidamente a distúrbios e evitar que governadores locais construam poder independente',
+       'Para facilitar a comunicação com o exército de ocupação e garantir que a defesa militar seja coordenada'],
+ ok:2,concept_expl:'Presença no Território',
+ expl:'Maquiavel argumenta que a presença física do príncipe tem quatro vantagens: 1) os problemas são vistos na origem e rapidamente remediados; 2) as províncias não são saqueadas pelos funcionários; 3) o povo satisfeito pode recorrer diretamente ao príncipe; 4) os inimigos externos temem mais atacar. A distância do governante é um convite à corrupção dos intermediários.'},
+
+{lv:'l3',lvN:'III · Domínio e Manutenção',icon:'hourglass',concept:'O Momento da Ação',
+ vtitle:'O Tempo Suspenso',vdesc:'Agir antes que o mal se consolide — a janela que fecha',
+ q:'O que Maquiavel quer dizer com a metáfora da doença e o médico no contexto do governo?',
+ sc:null,
+ opts:['Os estados adoecem como os corpos; o príncipe deve tratar os súditos como um médico trata pacientes com compaixão',
+       'Os problemas políticos, como doenças, são fáceis de curar no início e difíceis de curar quando avançados — a antecipação é essencial',
+       'O povo é como um corpo doente que o príncipe-médico deve diagnosticar antes de intervir cirurgicamente',
+       'O Estado precisa de períodos de "febre" — conflitos internos que purificam e fortalecem as estruturas de poder'],
+ ok:1,concept_expl:'Antecipação e Timing',
+ expl:'"Os médicos dos tísicos dizem que no começo a doença é fácil de curar e difícil de conhecer; mas com o tempo, não tendo sido conhecida nem curada, torna-se fácil de conhecer e difícil de curar." Aplicado à política: os problemas que são ignorados no início porque parecem pequenos crescem até se tornarem incontroláveis. O príncipe prudente age cedo, antes que o problema exija força desproporcional.'},
+
+{lv:'l3',lvN:'III · Domínio e Manutenção',icon:'throne',concept:'Neutralidade Proibida',
+ vtitle:'O Trono e a Escolha',vdesc:'O príncipe neutro perde para os dois lados',
+ q:'Por que Maquiavel condena a neutralidade do príncipe quando dois vizinhos poderosos entram em conflito?',
+ sc:null,
+ opts:['Porque a neutralidade é percebida como covardia e destrói a reputação do príncipe junto a ambos os lados',
+       'Porque um príncipe neutro sempre será o território de passagem e sofrerá as consequências da guerra mesmo sem participar',
+       'Porque vencedores não querem aliados duvidosos e o príncipe neutro sempre se torna presa do vencedor sem os benefícios da aliança',
+       'Porque a neutralidade é impossível na prática — conflitos geopolíticos afetam todo território circundante'],
+ ok:2,concept_expl:'Contra a Neutralidade',
+ expl:'Maquiavel é taxativo: "A neutralidade não salva um príncipe — é sempre perigosa." Se um dos beligerantes vencer, você perdeu tanto do lado do aliado que deveria proteger quanto do lado do vencedor, que não esquece que você não o ajudou. A aliança com o mais fraco pode ser estratégica — se vencer, você tem gratidão; se perder, você ainda tem um aliado que depende de você.'},
+
+{lv:'l3',lvN:'III · Domínio e Manutenção',icon:'sword',concept:'A Questão Militar',
+ vtitle:'A Espada do Príncipe',vdesc:'O poder que não tem braço armado próprio é dependente',
+ q:'Qual distinção Maquiavel faz entre exércitos mercenários, auxiliares e próprios?',
+ sc:null,
+ opts:['Mercenários são confiáveis; auxiliares são perigosos; próprios são ideais mas raros',
+       'Mercenários e auxiliares são ambos perigosos por razões diferentes; apenas exércitos próprios garantem poder sólido',
+       'O tipo de exército é irrelevante se o príncipe tiver virtù suficiente para mantê-los disciplinados',
+       'Exércitos auxiliares são superiores aos mercenários pois têm motivação política, mas inferiores aos próprios'],
+ ok:1,concept_expl:'Tipos de Exércitos',
+ expl:'Mercenários: sem motivação real para lutar, recuam quando a situação fica séria. Auxiliares: tropas emprestadas por outro príncipe — se vencem, o devedor fica em sua mão; se perdem, ele vai junto. Próprios: o príncipe que treina e comanda seus próprios soldados tem lealdade real, controle total e independência estratégica. "Um príncipe sem exército próprio não está seguro."'},
+
+{lv:'l3',lvN:'III · Domínio e Manutenção',icon:'eye',concept:'Conselheiros e Ministros',
+ vtitle:'O Olho e o Espelho',vdesc:'A qualidade dos conselheiros revela a qualidade do príncipe',
+ q:'Como Maquiavel avalia a qualidade de um príncipe a partir de seus ministros e conselheiros?',
+ sc:null,
+ opts:['Um príncipe é avaliado pelos resultados de seu governo — os ministros são apenas instrumentos secundários',
+       'A primeira opinião que se forma de um príncipe se baseia nos homens que o cercam — ministros competentes revelam príncipe prudente',
+       'Príncipes inteligentes rodeiam-se de ministros medíocres para não serem eclipsados em comparação',
+       'Os ministros revelam a origem social do príncipe — não seu talento estratégico ou sua capacidade de governo'],
+ ok:1,concept_expl:'A Escolha dos Ministros',
+ expl:'"A primeira opinião que se faz de um senhor, e de seu intelecto, é pela vista dos homens que o cercam." Um príncipe que escolhe ministros capazes demonstra habilidade de julgamento. Um que escolhe aduladores e medíocres revela fraqueza de caráter ou insegurança de ego. Esta equação é simples: a qualidade do círculo interno é espelho direto da qualidade do governante.'},
+
+{lv:'l3',lvN:'III · Domínio e Manutenção',icon:'broken_crown',concept:'Ruína do Príncipe',
+ vtitle:'A Coroa Rachada',vdesc:'O que destrói um príncipe que parecia sólido',
+ q:'Quais são as causas principais pelas quais Maquiavel vê príncipes perderem seus estados?',
+ sc:null,
+ opts:['A corrupção interna e a traição de conselheiros próximos — inimigos de dentro são mais letais que os de fora',
+       'A pobreza do território e a impossibilidade de manter exércitos suficientes para a defesa',
+       'O ódio do povo somado à conspiração dos grandes — ambos combinados são irresistíveis',
+       'A fortuna adversa que cancela qualquer virtù — quando o destino decide, não há estratégia suficiente'],
+ ok:2,concept_expl:'Causas da Ruína',
+ expl:'Maquiavel analisa: é quase impossível que um príncipe seja derrubado quando o povo está com ele, mesmo que a nobreza o abandone. E é quase impossível resistir se povo e nobreza estão ambos contra ele. A combinação de ódio popular com conspiração da elite é historicamente a fórmula mais eficaz de queda do poder. Por isso, manter o povo satisfeito é prioridade estrutural.'},
+
+/* ══ NÍVEL 4 — MENTALIDADE DO GOVERNANTE ══ */
+{lv:'l4',lvN:'IV · Mentalidade do Governante',icon:'hourglass',concept:'Fortuna e Adaptação',
+ vtitle:'O Tempo e o Caráter',vdesc:'O príncipe que não muda quando o mundo muda é destruído',
+ q:'Por que Maquiavel afirma que Júlio II teve sucesso com seu temperamento impetuoso, enquanto outros falhariam com a mesma abordagem?',
+ sc:null,
+ opts:['Porque Júlio II teve a sorte de governar em tempo que pedia ação direta — o caráter deve ser adaptado ao tempo',
+       'Porque Júlio II possuía virtù genuína que compensava o método impulsivo com resultados excepcionais',
+       'Porque a Igreja Católica protegia Júlio II de consequências que príncipes seculares sofreriam com o mesmo temperamento',
+       'Porque Júlio II era consciente de seus limites e compensava o ímpeto com conselheiros mais cautelosos'],
+ ok:0,concept_expl:'Caráter e Tempo',
+ expl:'Esta é uma das intuições mais sofisticadas de Maquiavel: o mesmo caráter pode ser virtude em certos tempos e fatal em outros. Júlio II teve sucesso porque seu temperamento impetuoso coincidia com um momento histórico que exigia ação rápida. Mas se o tempo tivesse exigido cautela, teria sido destruído. O problema do caráter fixo é que o mundo muda — e nós frequentemente não mudamos com ele.'},
+
+{lv:'l4',lvN:'IV · Mentalidade do Governante',icon:'silhouette',concept:'Conspiração',
+ vtitle:'As Silhuetas da Traição',vdesc:'O príncipe deve entender como conspirar para entender como sobreviver',
+ q:'Quais condições Maquiavel identifica como necessárias para que uma conspiração tenha chance de sucesso?',
+ sc:null,
+ opts:['Grande número de conspiradores, recursos financeiros abundantes e elemento surpresa absoluta',
+       'Um príncipe odiado pelo povo, conspiradores determinados e alguém de confiança para executar o ato',
+       'Apoio de potência estrangeira, controle das forças armadas locais e legitimidade de linhagem alternativa',
+       'Isolamento do príncipe de seus conselheiros, crise econômica severa e liderança carismática alternativa'],
+ ok:1,concept_expl:'Anatomia da Conspiração',
+ expl:'Maquiavel analisa com frieza: conspirar é extremamente perigoso — o risco de ser denunciado é alto, pois conspiradores são muitos e humanos têm medo. A conspiração tem mais chance quando o príncipe é odiado pelo povo (ninguém o defenderá), quando os conspiradores têm motivação genuína (não apenas ganância) e quando o executor é de confiança real. O príncipe protegido pelo amor popular é quase impossível de derrubar por conspiração.'},
+
+{lv:'l4',lvN:'IV · Mentalidade do Governante',icon:'eye',concept:'Leitura de Risco',
+ vtitle:'O Olho que Antecipa',vdesc:'O governante que não prevê o futuro não controla o presente',
+ q:'Como Maquiavel define a prudência política e qual é sua função central na governabilidade?',
+ sc:null,
+ opts:['Prudência é cautela — a capacidade de adiar decisões até ter informação completa e risco mínimo',
+       'Prudência é a capacidade de conhecer a natureza dos problemas e escolher o menos danoso, pois nem todo inconveniente pode ser evitado',
+       'Prudência é a virtude de agir sempre dentro dos limites legais e morais estabelecidos pela tradição',
+       'Prudência é moderação — encontrar o meio-termo entre extremos para manter o maior número possível de aliados'],
+ ok:1,concept_expl:'Prudência Política',
+ expl:'A prudência de Maquiavel não é timidez — é a capacidade de calcular trade-offs. "Os prudentes sabem escolher os menos maus entre os inconvenientes." Na política, toda decisão tem custos — não existe escolha sem perdas. O governante prudente não busca a opção perfeita (que não existe), mas a menos danosa dadas as circunstâncias reais. Esta é a lógica do cálculo político sem ilusão.'},
+
+{lv:'l4',lvN:'IV · Mentalidade do Governante',icon:'crown',concept:'O Príncipe Novo',
+ vtitle:'A Nova Coroa',vdesc:'O fundador que cria ordens novas enfrenta resistência total',
+ q:'Por que Maquiavel considera os fundadores de ordens novas os maiores e mais difíceis governantes?',
+ sc:'Um líder decide reformar completamente um sistema político estabelecido há gerações, substituindo todas as estruturas existentes.',
+ opts:['Porque fundadores precisam de mais recursos e tempo do que reformadores — o custo de construir é sempre maior que o de preservar',
+       'Porque todos que se beneficiavam da ordem antiga serão inimigos ativos, enquanto os que ganharão com a nova ordem serão defensores tíbios',
+       'Porque fundadores operam sem precedentes e portanto sem modelos de sucesso que possam imitar ou adaptar',
+       'Porque o povo resiste mais à criação do que à modificação — prefere o conhecido imperfeito ao desconhecido potencialmente melhor'],
+ ok:1,concept_expl:'O Fundador de Ordens',
+ expl:'Esta é uma das análises mais agudas de Maquiavel: "Não há nada mais difícil de tomar à mão, nem mais perigoso de conduzir, nem mais incerto em seu sucesso, do que tomar a liderança na introdução de uma nova ordem." Por quê? Os perdedores da mudança resistem ativamente — têm certeza da perda. Os ganhadores potenciais apoiam timidamente — não têm certeza do ganho. A assimetria da resistência é estruturalmente desfavorável ao inovador.'},
+
+{lv:'l4',lvN:'IV · Mentalidade do Governante',icon:'map',concept:'Expansão e Limites',
+ vtitle:'O Mapa dos Limites',vdesc:'Expandir além da capacidade de sustentar é suicídio estratégico',
+ q:'Qual foi o erro estratégico do rei Luís XII da França, segundo a análise de Maquiavel?',
+ sc:null,
+ opts:['Invadiu a Itália sem recursos militares suficientes para garantir a ocupação permanente',
+       'Destruiu os príncipes menores, engrandeceu a Igreja e trouxe um poder estrangeiro — criando forças que o expulsaram',
+       'Confiou em aliados que não tinham interesse em ver a França permanentemente estabelecida na Itália',
+       'Agiu com excesso de crueldade que gerou resistência popular unificada nos territórios ocupados'],
+ ok:1,concept_expl:'Erros de Expansão',
+ expl:'Maquiavel lista os cinco erros de Luís XII como manual do que não fazer. O mais grave: ao tentar conquistar a Itália, destruiu os príncipes menores (que eram seu contrapeso natural), aumentou o poder da Igreja de Roma (seu rival espiritual e político) e convidou a Espanha para entrar (criando um concorrente que depois o expulsou). O conquistador que enfraquece os fracos e fortalece os fortes está construindo a própria ruína.'},
+
+{lv:'l4',lvN:'IV · Mentalidade do Governante',icon:'throne',concept:'A Itália e o Redentor',
+ vtitle:'O Trono Vazio da Itália',vdesc:'A terra que aguarda um príncipe capaz de unificá-la',
+ q:'No capítulo final de O Príncipe, qual é o apelo político de Maquiavel?',
+ sc:null,
+ opts:['Um retorno ao sistema republicano romano como única forma de combater a corrupção política italiana',
+       'A unificação da Itália por um príncipe com virtù suficiente para libertar o território dos bárbaros estrangeiros',
+       'Uma aliança entre os principados italianos para criar uma confederação capaz de resistir às potências estrangeiras',
+       'A restauração do Sacro Império Romano como estrutura capaz de dar à Itália estabilidade política duradoura'],
+ ok:1,concept_expl:'A Exortação Final',
+ expl:'O último capítulo é a única passagem abertamente apaixonada da obra. Maquiavel dirige-se aos Médici como possíveis redentores da Itália, então dividida e saqueada por franceses, espanhóis e suíços. Apela à virtù, à glória e ao momento histórico — a Itália está "sem chefe, sem ordem... pronta e disposta a seguir uma bandeira". É o único momento em que o analista frio se torna advogado de uma causa.'},
+
+{lv:'l4',lvN:'IV · Mentalidade do Governante',icon:'lion',concept:'Romper com a Moral Convencional',
+ vtitle:'A Besta que Governa',vdesc:'Quando a lei não basta, o príncipe deve usar a força da besta',
+ q:'Qual é a natureza do dilema moral central que O Príncipe impõe ao governante?',
+ sc:null,
+ opts:['O governante deve escolher entre ser eficaz e ser ético — e Maquiavel recomenda sempre a eficácia sobre a ética',
+       'O governante virtuoso enfrenta o mundo como ele é, não como deveria ser — usando meios apropriados a fins necessários',
+       'O governante deve superar a moral convencional sem se preocupar com consequências — o poder justifica qualquer meio',
+       'O dilema é falso: Maquiavel acredita que governantes eficazes são naturalmente mais éticos que os ineficazes'],
+ ok:1,concept_expl:'Realismo Político',
+ expl:'O realismo de Maquiavel não é amoralismo ingênuo. É a recusa de governar a partir de como o mundo deveria ser, em detrimento de como o mundo é. "Muitos imaginaram repúblicas e principados que nunca foram vistos nem conhecidos na realidade." O príncipe que age segundo princípios ideais em um mundo real que não os respeita está condenado. Isso não significa que qualquer coisa vale — significa que a eficácia política é um valor em si, não secundário à moral abstrata.'},
+
+{lv:'l4',lvN:'IV · Mentalidade do Governante',icon:'scales',concept:'Ódio e Desprezo',
+ vtitle:'A Balança do Perigo',vdesc:'Entre o ódio e o desprezo, o desprezo é o mais imediato',
+ q:'Maquiavel distingue as consequências de ser odiado das consequências de ser desprezado. Qual é mais imediatamente perigoso?',
+ sc:null,
+ opts:['O ódio — porque cria inimigos ativos com motivação para agir contra o príncipe',
+       'O desprezo — porque torna o príncipe invisível como ameaça, permitindo que conspirações se formem sem resistência',
+       'São equivalentes — ambos destroem a autoridade do príncipe de maneiras igualmente perigosas',
+       'Depende do contexto — ódio dos grandes é mais perigoso; desprezo do povo é mais difícil de reverter'],
+ ok:1,concept_expl:'Ódio vs Desprezo',
+ expl:'Maquiavel afirma que o príncipe deve guardar-se do desprezo acima do ódio, pois o desprezado não inspira medo e portanto não inspira precaução. Quando um príncipe é visto como inconstante, leviano, efeminado, pusilânime — isso convida à conspiração sem medo das consequências. O inimigo que odeia ainda teme. O inimigo que despreza não teme nada.'},
+
+{lv:'l4',lvN:'IV · Mentalidade do Governante',icon:'eye',concept:'O Príncipe e a História',
+ vtitle:'O Olho no Passado',vdesc:'Estudar os grandes homens para se tornar um deles',
+ q:'Como Maquiavel recomenda que o príncipe use o estudo da história e dos grandes homens do passado?',
+ sc:null,
+ opts:['Como fonte de inspiração moral — os grandes homens mostram o que é possível quando se age com retidão',
+       'Como modelos táticos a serem imitados diretamente — o príncipe deve replicar as estratégias dos bem-sucedidos',
+       'Como campo de análise das causas do sucesso e do fracasso, imitando os grandes em seus modos e ações exemplares',
+       'Como argumento de legitimidade — o príncipe que conhece a história pode justificar suas ações com precedentes'],
+ ok:2,concept_expl:'O Estudo dos Grandes',
+ expl:'Maquiavel recomenda o que ele mesmo praticou: "um príncipe prudente deve imitar os grandes homens do passado que escolheram para si alguém a imitar, cujos atos e façanhas mantiveram sempre ante si." Mas não se trata de repetição mecânica — é análise das causas profundas do sucesso e do fracasso, para extrair princípios aplicáveis. O estudo da história é treinamento para o julgamento.'},
+
+{lv:'l4',lvN:'IV · Mentalidade do Governante',icon:'sword',concept:'O Príncipe Armado',
+ vtitle:'A Espada que Funda',vdesc:'Profetas desarmados sempre foram destruídos',
+ q:'O que Maquiavel quer dizer com a distinção entre "profetas armados" e "profetas desarmados"?',
+ sc:null,
+ opts:['Profetas armados têm poder militar; os desarmados têm apenas autoridade moral — e a moral não governa sem força',
+       'Profetas armados têm certeza de sua visão; os desarmados são meros visionários sem convicção suficiente para agir',
+       'A distinção é religiosa — profetas com apoio da Igreja (armados espiritualmente) têm mais chance de sucesso político',
+       'Profetas armados representam regimes militares; desarmados representam governos civis — Maquiavel prefere os civis'],
+ ok:0,concept_expl:'Profetas Armados',
+ expl:'"Todos os profetas armados venceram; os desarmados foram destruídos." Maquiavel cita Moisés, Ciro, Rômulo — todos tiveram de usar a força para impor suas visões quando o povo deixou de acreditar. Um projeto político, mesmo o mais nobre, sem força capaz de impô-lo quando necessário, depende da boa vontade dos outros — que é a mais instável das fundações. O ideal precisa de braço armado para sobreviver.'},
+
+/* ══ NÍVEL BÔNUS ══ */
+{lv:'lb',lvN:'✦ Bônus',icon:'throne',concept:'Múltiplos Princípios',
+ vtitle:'O Trono de Todos os Dilemas',vdesc:'Quando múltiplos princípios colidem em uma única decisão',
+ q:'⚡ BÔNUS I — Um príncipe novo herdou um território com forte identidade cultural e deseja reformar radicalmente suas instituições. Qual é o dilema maquiavélico mais preciso aqui?',
+ sc:'O território tem história de 200 anos de autonomia. A reforma traria prosperidade econômica mas destruiria instituições tradicionais muito valorizadas pelo povo.',
+ opts:['Entre fortuna e virtù — ele herdou um território difícil por fortuna, deve usar virtù para reformá-lo',
+       'Entre ser amado e temido — reforma radical o tornará temido mas potencialmente odiado se destruir identidade',
+       'Entre crueldade bem e mal usada somada ao paradoxo do fundador: os que perdem resistem ativamente; os que ganham apoiam fracamente',
+       'Entre lei e força — reformas requerem força porque leis antigas resistem a mudanças por inércia institucional'],
+ ok:2,concept_expl:'Paradoxo do Fundador + Crueldade Estratégica',
+ expl:'Este é o cenário mais complexo porque aciona dois princípios simultaneamente: o <em>paradoxo do fundador</em> (os perdedores da nova ordem — que perdem privilégios culturais — resistem ativamente; os ganhadores — prosperidade futura — apoiam tíbio e incerto) MAIS a questão do timing da crueldade (as reformas devem ser feitas rapidamente, de uma vez, para que o impacto seja absorvido de uma vez e o príncipe possa depois distribuir benefícios). A identidade cultural é o "mal" que deve ser concentrado no início — não distribuído ao longo de anos.'},
+
+{lv:'lb',lvN:'✦ Bônus',icon:'scales',concept:'Dilema Sem Resposta Óbvia',
+ vtitle:'A Balança Impossível',vdesc:'Quando toda escolha tem custo inaceitável',
+ q:'⚡ BÔNUS II — Um príncipe em guerra recebe proposta de aliança de uma potência que lhe garantiria vitória, mas exigiria concessões territoriais permanentes e lealdade subordinada. Qual seria o raciocínio maquiavélico mais completo?',
+ sc:null,
+ opts:['Aceitar — a vitória imediata é prioridade; concessões territoriais podem ser recuperadas com virtù posterior',
+       'Recusar — príncipes devem evitar dependências que comprometem a soberania de longo prazo',
+       'Depende: se a derrota sem aliança significar a destruição do principado, aceitar; se apenas significar uma guerra prolongada, preferir a independência comprometida com a soberania',
+       'Aceitar temporariamente enquanto busca simultaneamente outra aliança que equilibre o poder da potência aliada'],
+ ok:2,concept_expl:'Aliados e Soberania',
+ expl:'Maquiavel never recusa alianças categoricamente nem as aceita incondicionalmente. O cálculo real: se recusar a aliança significa destruição do Estado (os meios não existem para defender o território), então a aliança submissa é preferível à inexistência — pois um príncipe que sobrevive subordinado ainda pode eventualmente reverter sua posição. Se a derrota apenas prolonga a guerra sem risco existencial, é preferível manter independência e desenvolver recursos próprios, mesmo à custa de um conflito mais longo. O custo da dependência é menor que o custo da extinção; maior que o custo de uma guerra prolongada.'},
+
+{lv:'lb',lvN:'✦ Bônus',icon:'eye',concept:'Múltiplas Leis Colidindo',
+ vtitle:'O Olho no Labirinto',vdesc:'Quando os princípios de Maquiavel se contradizem',
+ q:'⚡ BÔNUS III — Um príncipe estável percebe que seu conselheiro mais competente e leal está acumulando tanto poder e popularidade que começa a ameaçar sua posição. Qual é o dilema maquiavélico genuíno aqui?',
+ sc:'Eliminar o conselheiro significa perder capacidade administrativa indispensável. Mantê-lo significa aceitar a ameaça crescente. O conselheiro ainda é leal mas o crescimento de seu poder é estruturalmente perigoso.',
+ opts:['Eliminar — ameaças devem ser neutralizadas antes de se consolidarem; a capacidade administrativa pode ser substituída',
+       'Manter — a lealdade demonstrada é rara e mais valiosa que o risco teórico de uma ameaça que ainda não se manifestou',
+       'É o dilema mais agudo porque ambas as ações têm custo fatal — e a solução maquiavélica real é uma terceira via: reposicionamento estratégico do conselheiro para cargo de prestígio mas sem poder executivo',
+       'Manter e monitorar — agir apenas se o conselheiro demonstrar intenção explícita de usurpação'],
+ ok:2,concept_expl:'O Dilema do Conselheiro Poderoso',
+ expl:'Este é o dilema genuinamente sem saída fácil — e por isso é bônus. Eliminar: perde capacidade insubstituível e sinaliza aos outros bons conselheiros que competência é punida, comprometendo toda a governança futura. Manter: aceita uma bomba de tempo estrutural. A solução maquiavélica real é a <em>terceira via</em>: criar um cargo de prestígio máximo mas sem poder executivo real — o conselheiro é "elevado" para longe do poder operacional. Seu ego é satisfeito; seu poder é neutralizado. Isso exige uma arte política que transcende os dilemas binários.'},
+
+{lv:'lb',lvN:'✦ Bônus',icon:'dagger',concept:'A Crueldade Necessária',
+ vtitle:'O Punhal da Necessidade',vdesc:'Quando não agir é mais cruel do que agir',
+ q:'⚡ BÔNUS IV — Maquiavel afirma que Cesare Bórgia foi mais misericordioso que a Florença ao ser cruel. Qual é a lógica profunda desta afirmação paradoxal?',
+ sc:null,
+ opts:['A crueldade de Bórgia salvou mais vidas no longo prazo do que teria a misericórdia que permitiu o caos continuar',
+       'Bórgia agiu com eficiência enquanto Florença agiu com emoção — a lógica do resultado supera a da intenção',
+       'A misericórdia que permite desordem distribuída é mais cruel no total do que a violência concentrada que produz ordem — o sofrimento difuso é maior que o pontual',
+       'Bórgia demonstrou que a intenção do governante, não o método, determina o caráter moral de suas ações'],
+ ok:2,concept_expl:'O Paradoxo da Misericórdia',
+ expl:'A lógica: a desordem que Florença tolerava por "misericórdia" gerava violência difusa, contínua, sem resolução — seu sofrimento total era imenso. A "crueldade" concentrada de Bórgia em Pistoia produziu ordem rápida e duradoura — o sofrimento, embora intenso, foi breve e localizado. Maquiavel está calculando o sofrimento total: misericórdia que prolonga o caos produz mais mal do que a crueldade que o termina. Esta não é justificativa de qualquer crueldade — é análise do custo real da inação.'},
+
+{lv:'lb',lvN:'✦ Bônus',icon:'hourglass',concept:'O Tempo e a Irreversibilidade',
+ vtitle:'O Último Grão de Areia',vdesc:'Decisões que fecham portas para sempre',
+ q:'⚡ BÔNUS V — Qual é, segundo a lógica de O Príncipe, a diferença fundamental entre um erro reversível e um erro irreversível na governança?',
+ sc:'Um príncipe hesita entre duas ações: a primeira é ousada mas pode ser corrigida se fracassar; a segunda é conservadora mas, se fracassar, leva a uma situação sem saída.',
+ opts:['Erros reversíveis custam tempo e recursos; erros irreversíveis custam o Estado — a diferença é de magnitude, não de natureza',
+       'A distinção não existe na prática — todo erro político tem consequências que se ramificam imprevisíveis',
+       'O erro irreversível é aquele que destrói a estrutura que torna possível qualquer correção futura — elimina a capacidade de agir, não apenas uma ação específica',
+       'Erros reversíveis são aqueles cometidos no início do governo; irreversíveis são cometidos quando o príncipe está enfraquecido'],
+ ok:2,concept_expl:'Reversibilidade e Poder',
+ expl:'A distinção mais profunda em Maquiavel não é entre erro grande e erro pequeno — é entre erros que preservam a capacidade futura de agir e erros que a destroem. Um príncipe que perde território pode reconquistá-lo. Um príncipe que perde sua força de agir — seu exército, sua reputação, sua base de aliados, sua soberania — perde a capacidade de corrigir qualquer erro. Por isso os erros que comprometem a estrutura de poder são infinitamente mais graves do que os que comprometem um resultado específico. Maquiavel planeja para preservar a capacidade de planejamento.'}
+];
+
+/* ═══════════════════════════════════
+   CORRECT-ANSWER SEQUENCE
+   Generated by Fisher-Yates base shuffle + deconflict pass.
+   45 slots matching 45 questions exactly.
+   Metrics: d1=0 (no consecutive), maxRun=1, errors=0
+   All perm[sc] === ok verified for every question.
+═══════════════════════════════════ */
+// TARGET: correct-answer slots — generated by simulated annealing
+// (6 chains × 700k iters). Metrics: d1=0 d2=0 pats=0 dist=A11 B11 C12 D11
+// lag-4..8 autocorr ≈ 0.24–0.26 (near-ideal 0.25). All perm[sc]===ok ✓
+const TARGET=[
+  2,0,3,1,2,3,1,0,3,2,  /* L1 */
+  1,3,2,0,3,1,0,3,2,0,  /* L2 */
+  1,3,2,1,0,2,3,1,2,0,  /* L3 */
+  1,3,0,2,1,3,0,1,2,3,  /* L4 */
+  0,2,1,0,2              /* BON */
+];
+
+/* ═══════════════════════════════════
+   BUILD PERM MAP
+═══════════════════════════════════ */
+function buildPermMap(qs){
+  return qs.map((q,qi)=>{
+    const perm=[0,1,2,3];
+    let s=(qi*214013+2531011)>>>0;
+    const rng=()=>{s^=s<<3;s^=s>>>21;s^=s<<9;s=s>>>0;return s/4294967296};
+    for(let i=perm.length-1;i>0;i--){
+      const j=Math.floor(rng()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]];
+    }
+    const base=perm.indexOf(q.ok),tgt=TARGET[qi];
+    if(base!==tgt)[perm[base],perm[tgt]]=[perm[tgt],perm[base]];
+    return{perm,sc:tgt};
+  });
+}
+
+/* ═══════════════════════════════════
+   TRANSITIONS
+═══════════════════════════════════ */
+const TRANS={
+  l2:{glyph:'🕯',title:'Aparência vs Realidade',sub:'A MÁSCARA DO PODER',
+    quote:'"Todos veem o que pareces; poucos sentem o que és."'},
+  l3:{glyph:'⚔️',title:'Domínio e Manutenção',sub:'A CÂMARA DO CONTROLE',
+    quote:'"Os males devem ser feitos todos de uma vez. Os benefícios, pouco a pouco."'},
+  l4:{glyph:'👁',title:'Mentalidade do Governante',sub:'A MENTE QUE GOVERNA',
+    quote:'"Quem considera apenas as coisas presentes e não as futuras, age como os pássaros de rapina que atacam sem prever o contra-ataque."'},
+  lb:{glyph:'♚',title:'Provação Final',sub:'PARA OS QUE OUSAM IR ALÉM',
+    quote:'"Não existe nada mais difícil, mais perigoso e mais incerto em seu sucesso do que tomar a liderança na introdução de uma nova ordem."'}
+};
+
+/* ═══════════════════════════════════
+   CLASSIFICATIONS
+═══════════════════════════════════ */
+const RANKS=[
+  {min:0,max:8,symbol:'♟',name:'O Ingênuo Governado',sub:'AINDA REAGE — NÃO GOVERNA',
+   strat:'Seu raciocínio ainda opera dentro das categorias da moral convencional — bondade, justiça, gratidão. Estas são virtudes em muitos contextos. No jogo do poder, são vulnerabilidades exploráveis.',
+   psych:'Você enxerga as relações como deveriam ser, não como são. Isso não é ingenuidade — é uma leitura do mundo que o mundo simplesmente não valida.',
+   phrase:'Você busca ser justo. <em>O mundo recompensa quem é eficaz.</em>'},
+  {min:9,max:16,symbol:'♙',name:'O Aspirante Instável',sub:'PERCEBE O JOGO — MAS HESITA',
+   strat:'Você começa a ver as camadas ocultas das relações de poder. Reconhece que aparência e realidade divergem, que a moral é contextual. Mas ainda hesita quando chega o momento de agir com frieza.',
+   psych:'A hesitação é o espaço entre o entendimento intelectual e a incorporação visceral. Você entendeu com a cabeça — mas ainda não no instinto.',
+   phrase:'Você começou a enxergar o jogo. <em>Mas ainda não domina o custo das decisões.</em>'},
+  {min:17,max:24,symbol:'♞',name:'O Operador Político',sub:'CONTROLA A IMAGEM — COMEÇA A JOGAR',
+   strat:'Você domina os mecanismos básicos: imagem, narrativa, timing da crueldade, gestão de aliados. Já age com alguma separação entre intenção privada e apresentação pública.',
+   psych:'Você não é mais movido pelos julgamentos morais imediatos. Consegue calcular consequências de segunda ordem. Sua análise é mais fria — mas ainda não é sistemática.',
+   phrase:'Você entendeu que o poder não pede permissão. <em>Mas ainda não construiu sua própria estrutura.</em>'},
+  {min:25,max:32,symbol:'♜',name:'O Estrategista do Poder',sub:'CALCULA — NÃO REAGE',
+   strat:'Você compreende a arquitetura do poder: forças próprias, controle de aliados, timing de ação preventiva, gestão de ameaças antes que amadureçam. Age antes dos problemas, não depois.',
+   psych:'Sua análise inclui a dimensão temporal — você pensa em consequências de longo prazo e é capaz de suportar custos de curto prazo. Esta é a marca do estrategista genuíno.',
+   phrase:'Você não depende da aprovação. <em>Você constrói autoridade.</em>'},
+  {min:33,max:38,symbol:'♛',name:'O Príncipe Real',sub:'DOMINA O TABULEIRO',
+   strat:'Você domina o equilíbrio entre medo e respeito, entre aparência e realidade, entre crueldade necessária e crueldade excessiva. Sua leitura de risco é sofisticada e você age com precisão cirúrgica.',
+   psych:'Você superou a necessidade de justificação moral para cada decisão. Governa a partir dos fatos como são, não como deveriam ser. Isso não é cinismo — é maturidade política.',
+   phrase:'Você não reage ao jogo. <em>Você define o campo.</em>'},
+  {min:39,max:45,symbol:'♚',name:'O Fundador de Reinos',sub:'CONSTRÓI O QUE SOBREVIVE A ELE',
+   strat:'Raríssima combinação: você domina não apenas o jogo presente, mas pensa em estruturas que persistem além de sua presença. Não apenas mantém poder — constrói instituições. É a diferença entre príncipe e fundador.',
+   psych:'Sua mente opera em múltiplas escalas de tempo simultaneamente. Você age no presente com consciência das consequências que se desdobrarão por gerações. Isso é o que Maquiavel admirou nos grandes fundadores da história.',
+   phrase:'Você não apenas governa. <em>Você constrói o que o mundo não esquece.</em>'}
+];
+
+/* ═══════════════════════════════════
+   STATE
+═══════════════════════════════════ */
+let ST={
+  qi:0,score:0,answered:false,
+  permMap:null,
+  ls:{l1:0,l2:0,l3:0,l4:0,lb:0},
+  transActive:false,transShown:new Set()
+};
+
+/* ═══════════════════════════════════
+   RENDER
+═══════════════════════════════════ */
+function renderQ(){
+  if(ST.transActive)return;
+  if(ST.qi>=QS.length){showResult();return}
+  const q=QS[ST.qi];
+  // Level transition
+  if(ST.qi>0&&QS[ST.qi-1].lv!==q.lv&&TRANS[q.lv]&&!ST.transShown.has(ST.qi)){
+    ST.transShown.add(ST.qi);
+    openTrans(q.lv);return;
+  }
+  // Reset trans overlay
+  const tEl=document.getElementById('s-trans');
+  tEl.classList.remove('on');tEl.style.pointerEvents='none';
+
+  // HUD
+  const lvMeta={l1:['Fundamentos','l1'],l2:['Aparência','l2'],l3:['Domínio','l3'],l4:['Mentalidade','l4'],lb:['Bônus','lb']};
+  const[lbl,cls]=lvMeta[q.lv];
+  const hl=document.getElementById('hud-lvl');
+  hl.textContent=lbl;hl.className='hud-lvl '+cls;
+  document.getElementById('hud-qn').textContent=String(ST.qi+1).padStart(2,'0');
+  document.getElementById('hud-sc').textContent=ST.score;
+  document.getElementById('hud-fill').style.width=((ST.qi/QS.length)*100)+'%';
+
+  // Visual bar
+  document.getElementById('vis-icon').innerHTML=getIcon(q.icon,80);
+  document.getElementById('vis-concept').textContent=q.concept;
+  document.getElementById('vis-title').textContent=q.vtitle;
+  document.getElementById('vis-desc').textContent=q.vdesc;
+
+  // Card
+  const card=document.getElementById('q-card');
+  card.style.animation='none';card.offsetHeight;
+  card.style.animation='cardIn .5s cubic-bezier(.4,0,.2,1) both';
+  document.getElementById('q-tag').textContent=`PERGUNTA ${String(ST.qi+1).padStart(2,'0')} · NÍVEL ${q.lvN}`;
+  document.getElementById('q-text').textContent=q.q;
+  const scenEl=document.getElementById('q-scen');
+  if(q.sc){scenEl.textContent=q.sc;scenEl.style.display='block'}
+  else{scenEl.style.display='none';scenEl.textContent=''}
+
+  // Options
+  const ol=document.getElementById('opts');
+  ol.innerHTML='';
+  const{perm,sc:correct}=ST.permMap[ST.qi];
+  const lets=['A','B','C','D'];
+  perm.forEach((origIdx,slot)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML=`<span class="opt-lt">${lets[slot]}</span><span>${q.opts[origIdx]}</span>`;
+    b.onclick=()=>answer(slot);
+    ol.appendChild(b);
+  });
+
+  // Reset
+  const ex=document.getElementById('expl');
+  ex.classList.remove('on');
+  const vd=document.getElementById('q-verd');
+  vd.textContent='';vd.className='q-verdict';
+  const nx=document.getElementById('btn-next');
+  nx.classList.remove('on');nx.style.removeProperty('display');
+  ST.answered=false;
+  updateStats();
+}
+
+function answer(chosen){
+  if(ST.answered)return;
+  ST.answered=true;
+  const q=QS[ST.qi];
+  const btns=document.getElementById('opts').querySelectorAll('.opt');
+  btns.forEach(b=>b.disabled=true);
+  const correct=ST.permMap[ST.qi].sc;
+  btns[correct].classList.add('correct');
+  if(chosen!==correct)btns[chosen].classList.add('wrong');
+  const ok=chosen===correct;
+  if(ok){ST.score++;ST.ls[q.lv]++;}
+  // Flash
+  const card=document.getElementById('q-card');
+  card.classList.add(ok?'flash-ok':'flash-fail');
+  setTimeout(()=>card.classList.remove('flash-ok','flash-fail'),500);
+  document.getElementById('hud-sc').textContent=ST.score;
+  // Verdict
+  const vd=document.getElementById('q-verd');
+  vd.textContent=ok?'✓ CORRETO':'✗ INCORRETO';
+  vd.className='q-verdict '+(ok?'ok':'fail');
+  // Explanation — prepend dynamically computed correct letter
+  const ex=document.getElementById('expl');
+  document.getElementById('expl-concept').textContent=q.concept_expl;
+  // correctLetter is computed from permMap — always matches the highlighted option
+  const correctLetter='ABCD'[correct];
+  document.getElementById('expl-body').innerHTML=
+    `<strong>${correctLetter} é a resposta correta.</strong> `+q.expl;
+  ex.offsetHeight;ex.classList.add('on');
+  // Next
+  const nx=document.getElementById('btn-next');
+  nx.style.removeProperty('display');nx.offsetHeight;nx.classList.add('on');
+  nx.querySelector('span').textContent=ST.qi<QS.length-1?'PRÓXIMA →':'VER JULGAMENTO →';
+  // Board advance
+  if(ok)bProgT=Math.min(bProgT+1,7.9);
+  updateStats();
+}
+
+function nextQ(){ST.qi++;renderQ()}
+
+function updateStats(){
+  const l=ST.ls;
+  document.getElementById('st-1').textContent=l.l1+'/10';
+  document.getElementById('st-2').textContent=l.l2+'/10';
+  document.getElementById('st-3').textContent=l.l3+'/10';
+  document.getElementById('st-4').textContent=l.l4+'/10';
+  document.getElementById('st-b').textContent=l.lb+'/5';
+}
+
+/* ═══════════════════════════════════
+   TRANSITION
+═══════════════════════════════════ */
+function openTrans(lv){
+  ST.transActive=true;
+  const t=TRANS[lv];
+  document.getElementById('t-glyph').textContent=t.glyph;
+  document.getElementById('t-title').textContent=t.title;
+  document.getElementById('t-sub').textContent=t.sub;
+  document.getElementById('t-quote').textContent=t.quote;
+  const el=document.getElementById('s-trans');
+  el.style.pointerEvents='none';
+  requestAnimationFrame(()=>{el.style.pointerEvents='all';el.classList.add('on')});
+}
+function closeTrans(){
+  const el=document.getElementById('s-trans');
+  el.classList.remove('on');el.style.pointerEvents='none';
+  ST.transActive=false;renderQ();
+}
+
+/* ═══════════════════════════════════
+   RESULT
+═══════════════════════════════════ */
+function showResult(){
+  document.getElementById('s-quiz').classList.add('off');
+  document.getElementById('s-result').classList.remove('off');
+  const s=ST.score;
+  const rank=RANKS.find(r=>s>=r.min&&s<=r.max)||RANKS[0];
+  // Throne SVG for result
+  document.getElementById('res-throne').innerHTML=getIcon('throne',130);
+  document.getElementById('res-rank').textContent=rank.name;
+  document.getElementById('res-rank-sub').textContent=rank.sub;
+  document.getElementById('res-big').textContent=s;
+  document.getElementById('res-symbol').textContent=rank.symbol;
+  document.getElementById('res-piece-lbl').textContent=rank.name.toUpperCase();
+  document.getElementById('res-strat').innerHTML=rank.strat;
+  document.getElementById('res-psych').innerHTML=rank.psych;
+  document.getElementById('res-phrase').innerHTML=rank.phrase;
+  // Ring
+  const rc=document.getElementById('ring-c');
+  const circ=276;
+  rc.style.strokeDashoffset=circ;
+  setTimeout(()=>{
+    rc.style.transition='stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1)';
+    rc.style.strokeDashoffset=circ-(circ*(s/QS.length));
+  },300);
+  // Breakdown
+  const bk=document.getElementById('res-bk');
+  const l=ST.ls;
+  bk.innerHTML=[
+    {k:'l1',lb:'I Fundamentos',mx:10,cl:'l1'},
+    {k:'l2',lb:'II Aparência',mx:10,cl:'l2'},
+    {k:'l3',lb:'III Domínio',mx:10,cl:'l3'},
+    {k:'l4',lb:'IV Mentalidade',mx:10,cl:'l4'},
+    {k:'lb',lb:'Bônus',mx:5,cl:'lb'}
+  ].map(b=>`<div class="bk-tile ${b.cl}">
+    <div class="bk-lbl">${b.lb}</div>
+    <div class="bk-score">${l[b.k]}<span class="bk-max">/${b.mx}</span></div>
+  </div>`).join('');
+}
+
+/* ═══════════════════════════════════
+   LIFECYCLE
+═══════════════════════════════════ */
+function startQuiz(){
+  document.getElementById('s-intro').classList.add('off');
+  document.getElementById('s-quiz').classList.remove('off');
+  ST.permMap=buildPermMap(QS);
+  drawBoard();renderQ();
+}
+function restartQuiz(){
+  ST={qi:0,score:0,answered:false,
+    permMap:buildPermMap(QS),
+    ls:{l1:0,l2:0,l3:0,l4:0,lb:0},
+    transActive:false,transShown:new Set()};
+  bProg=0;bProgT=0;
+  const tEl=document.getElementById('s-trans');
+  tEl.classList.remove('on');tEl.style.pointerEvents='none';
+  const nx=document.getElementById('btn-next');
+  nx.style.removeProperty('display');nx.classList.remove('on');
+  const rc=document.getElementById('ring-c');
+  rc.style.transition='none';rc.style.strokeDashoffset='276';
+  document.getElementById('s-result').classList.add('off');
+  document.getElementById('s-quiz').classList.remove('off');
+  updateStats();renderQ();
+}
+</script>
+</body>
+</html>
