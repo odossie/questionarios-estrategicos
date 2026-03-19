@@ -1,0 +1,2 @@
+# questionarios-estrategicos
+Quiz interativo
